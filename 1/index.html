@@ -6,48 +6,106 @@
 <meta name="theme-color" content="#EFEFEF">
 <link rel="icon" href="../img/signet.svg">
 <link rel="stylesheet" href="../stil.css">
+<link rel="stylesheet" href="../erleben.css">
 <title>DU-O · Knopf 1</title>
 <style>
-  html, body { min-height: 100%; }
-  body { padding: max(24px, env(safe-area-inset-top)) 24px 32px; display: flex; flex-direction: column; min-height: 100svh; }
+  body { padding: max(20px, env(safe-area-inset-top)) 20px 48px; max-width: 520px; margin: 0 auto; }
   header { display: flex; align-items: center; justify-content: space-between; }
-  header img { width: 104px; }
-  .netz { width: 9px; height: 9px; border-radius: 50%; background: #bbb; }
-  .netz.ok { background: #3a3; }
-  h1 { font-size: 22px; font-weight: 500; margin-top: 28px; letter-spacing: -.01em; }
+  header img { width: 96px; }
+  .netz { width: 9px; height: 9px; border-radius: 50%; background: #c8c8c8; }
+  .netz.ok { background: #2fa84f; }
+  .knopfbereich { min-height: calc(100svh - 120px); display: flex; flex-direction: column; }
+  h1 { font-size: 24px; font-weight: 500; letter-spacing: -.015em; margin-top: 26px; }
   h1 .grau { font-weight: 400; }
-  .mitte { flex: 1; display: grid; place-items: center; }
-  #knopf { width: min(68vw, 340px); aspect-ratio: 1; border-radius: 50%; border: 14px solid var(--or); background: #fff; display: grid; place-items: center; font-size: 22px; font-weight: 500; touch-action: none; transition: transform .12s, background .12s, color .12s; }
-  #knopf.halt { background: var(--or); color: #fff; transform: scale(.96); }
-  #knopf b { display: block; font-size: 64px; font-weight: 500; line-height: 1; text-align: center; }
-  #status { font-size: 20px; font-weight: 500; text-align: center; min-height: 64px; }
-  #status .grau { display: block; font-size: 15px; font-weight: 400; margin-top: 6px; }
-  #anderer { margin: 14px auto 0; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--grau); justify-content: center; }
-  #anderer i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--or); display: inline-block; }
+  .mitte { flex: 1; display: grid; place-items: center; padding: 16px 0; }
+  /* plastischer Knopf */
+  .fassung { width: min(70vw, 320px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 50% 40%, #fafafa 0%, #e4e4e2 62%, #d3d3d0 100%); box-shadow: inset 0 2px 3px rgba(255,255,255,.9), inset 0 -6px 14px rgba(0,0,0,.08), 0 18px 40px rgba(0,0,0,.08); position: relative; }
+  #knopf { width: 56%; aspect-ratio: 1; border-radius: 50%; touch-action: none; cursor: pointer; display: grid; place-items: center;
+    background: radial-gradient(circle at 38% 30%, #ff9a6c 0%, #f06a2f 38%, #E9551F 62%, #c9440f 100%);
+    box-shadow: 0 10px 22px rgba(201,68,15,.35), inset 0 3px 4px rgba(255,255,255,.35), inset 0 -8px 14px rgba(120,30,0,.25);
+    transition: transform .12s, box-shadow .12s; color: #fff; font: 500 44px var(--schrift); text-shadow: 0 1px 2px rgba(0,0,0,.15); }
+  #knopf.halt { transform: scale(.93) translateY(3px); box-shadow: 0 3px 8px rgba(201,68,15,.4), inset 0 6px 16px rgba(120,30,0,.35); }
+  .fassung::after { content: ""; pointer-events: none; position: absolute; inset: -14px; border-radius: 50%; border: 3px solid var(--or); opacity: 0; transform: scale(.9); transition: opacity .3s, transform .3s; }
+  .fassung.halt::after { opacity: .5; transform: scale(1); animation: atmen 1.2s ease-in-out infinite; }
+  .fassung.jetzt::after { opacity: .8; transform: scale(1); animation: atmen .8s ease-in-out infinite; }
+  @keyframes atmen { 50% { transform: scale(1.06); opacity: .25; } }
+  #status { font-size: 19px; font-weight: 500; text-align: center; min-height: 62px; letter-spacing: -.01em; }
+  #status .grau { display: block; font-size: 14px; font-weight: 400; margin-top: 6px; }
+  #anderer { margin: 10px auto 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--grau); justify-content: center; }
+  #anderer i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--or); display: inline-block; transition: background .2s; }
   #anderer.an i { background: var(--or); }
-  .offen { display: none; }
-  .ist-offen .zu { display: none; }
-  .ist-offen .offen { display: block; }
-  .offen h2 { font-size: 34px; font-weight: 500; letter-spacing: -.02em; margin-top: 28px; }
-  .offen img { width: 100%; border-radius: 18px; margin: 20px 0; background: var(--bg); }
-  .offen p { font-size: 17px; line-height: 1.4; }
-  .offen a { display: inline-block; margin-top: 22px; color: var(--ink); font-weight: 500; }
+  .mehr { margin: 22px auto 0; display: block; text-align: center; font-size: 14px; color: var(--grau); text-decoration: none; }
+  .offen-kopf { display: none; margin-top: 26px; }
+  .offen-kopf h2 { font-size: 40px; font-weight: 500; letter-spacing: -.03em; line-height: 1.02; }
+  .offen-kopf p { font-size: 16px; margin-top: 10px; line-height: 1.4; }
+  .ist-offen .knopfbereich { display: none; }
+  .ist-offen .offen-kopf { display: block; animation: auf .6s ease; }
 </style>
 </head>
 <body>
 <header><img src="../img/logo.svg" alt="DU-O" class="logo"><span class="netz" id="netz"></span></header>
-<h1 class="zu">Knopf 1 <span class="grau">· untere Hälfte</span></h1>
-<div class="mitte zu"><div id="knopf"><div><b>1</b>halten</div></div></div>
-<div class="zu"><div id="status"></div><div id="anderer"><i></i> Knopf 2 drückt</div></div>
-<div class="offen">
-  <h2>Offen.<br>Zu zweit.</h2>
-  <img src="../img/sitze.jpg" alt="Zwei Sitze aus einer Kugel">
-  <p><b class="m">Deine Hälfte ist dein Sitz.</b> Die andere hat dein Gegenüber. Eine Kugel wird zu zwei Sitzen – aber nur, wenn beide gleichzeitig drücken.</p>
-  <a href="../">Mehr über DU-O →</a>
+
+<div class="knopfbereich">
+  <h1>Knopf 1 <span class="grau">· Person links</span></h1>
+  <div class="mitte"><div class="fassung" id="fassung"><div id="knopf">1</div></div></div>
+  <div id="status"></div>
+  <div id="anderer"><i></i> Knopf 2 drückt</div>
+  <a class="mehr" href="#erleben">Allein hier? Mehr über DU-O ↓</a>
 </div>
+
+<div class="offen-kopf">
+  <h2>Offen.<br>Zu zweit.</h2>
+  <p><b class="m">Deine Hälfte ist dein Sitz.</b> Die andere hat dein Gegenüber. Schau dir an, wie deine Hälfte gebaut ist:</p>
+</div>
+
+<section class="erleben" id="erleben">
+  <div class="segment" id="tabs"><button data-t="haelfte" class="an">Aufbau</button><button data-t="film">Film</button><button data-t="infos">Infos</button></div>
+
+  <div class="tab an" id="tab-haelfte">
+    <div class="explo" id="explo">
+      <img src="../img/ex0.jpg" alt=""><img src="../img/ex1.jpg" alt=""><img src="../img/ex2.jpg" alt="Explosionsansicht einer Hälfte">
+      <div class="labels">
+        <span style="left:20.3%;top:45.7%">Kissen</span>
+        <span style="left:32.7%;top:48.2%" class="u">Deckel · Birke</span>
+        <span style="left:50.4%;top:39.3%">Schale · Alu 1,5 mm</span>
+        <span style="left:38.2%;top:62.9%" class="u">Verschluss</span>
+        <span style="left:67.2%;top:55.3%">Lagerdeckel</span>
+        <span style="left:72.4%;top:56.3%" class="u">Kugellager</span>
+      </div>
+    </div>
+    <input type="range" class="regler" id="exploRegler" min="0" max="100" value="0">
+    <div class="skala"><span>zusammen</span><span>zerlegt</span></div>
+    <p class="text">Eine Hälfte besteht aus wenigen Teilen: Alu-Schale mit umgebogenem Rand, EPP-Kern, Deckel aus Birke, Kissen, Drehverschluss und Kugellager im Pol. Alles lose gesteckt oder geschraubt – sortenrein trennbar.</p>
+  </div>
+
+  <div class="tab" id="tab-film">
+    <div class="scrub" id="scrub"><img alt="DU-O Film"><div class="hinweis">← Mit dem Finger wischen →</div></div>
+    <input type="range" class="regler" id="scrubRegler" min="0" max="84" value="0">
+    <p class="text">Der Film in deinem Tempo: rollen, drehen, beide Knöpfe drücken, öffnen, zwei Sitze.</p>
+  </div>
+
+  <div class="tab" id="tab-infos">
+    <dl class="daten">
+      <div><dt>Durchmesser</dt><dd>600 mm</dd></div>
+      <div><dt>Gewicht</dt><dd>ca. 13 kg</dd></div>
+      <div><dt>Schale</dt><dd>Aluminium 1,5 mm, gedrückt</dd></div>
+      <div><dt>Kern</dt><dd>EPP 45 g/l, recycelbar</dd></div>
+      <div><dt>Deckel</dt><dd>Birke-Multiplex 6 mm</dd></div>
+      <div><dt>Lager</dt><dd>2 × Kugellager pro Pol</dd></div>
+      <div><dt>Fuß</dt><dd>Ring Ø 150 am Pol</dd></div>
+      <div><dt>Verschluss</dt><dd>2 Drehverschlüsse, PA12</dd></div>
+    </dl>
+    <p class="text"><b class="m">Zusammenhalt.</b> Öffnen geht nur, wenn zwei gleichzeitig drücken. <b class="m">Teilen.</b> Aus einer Kugel werden zwei Sitze – jeder hat seine Hälfte.</p>
+    <a class="pille rand" href="../">Ganze Projektseite →</a>
+  </div>
+</section>
+
+
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="../net.js"></script>
-<script>window.KNOPF = 1;</script>
+<script src="../scrub.js"></script>
+<script>window.KNOPF = 1; DUO_erleben('../');</script>
 <script src="../knopf.js"></script>
 </body>
 </html>

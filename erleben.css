@@ -1,0 +1,19 @@
+.erleben { margin-top: 18px; }
+.tab { display: none; padding-top: 18px; }
+.tab.an { display: block; animation: auf .4s ease; }
+@keyframes auf { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.explo { position: relative; border-radius: var(--r); overflow: hidden; background: var(--bg); aspect-ratio: 9 / 5; }
+.explo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.explo img + img { opacity: 0; }
+.explo .labels { position: absolute; inset: 0; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.explo .labels span { position: absolute; transform: translate(-4px, -130%); font-size: 11px; font-weight: 500; background: rgba(255,255,255,.88); padding: 3px 7px; border-radius: 99px; white-space: nowrap; }
+.explo .labels span.u { transform: translate(-4px, 40%); }
+.explo .labels span::before { content: ""; position: absolute; left: 3px; width: 1px; background: var(--ink); }
+.skala { display: flex; justify-content: space-between; font-size: 12px; color: var(--grau); }
+.text { font-size: 16px; line-height: 1.45; margin-top: 16px; }
+.daten { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--linie); border-radius: var(--r); overflow: hidden; }
+.daten div { background: var(--weiss); padding: 14px 16px; }
+.daten dt { font-size: 12px; color: var(--grau); }
+.daten dd { font-size: 15px; font-weight: 500; margin-top: 3px; }
+.tab .pille { margin-top: 20px; }
+section.erleben { padding: 0; }

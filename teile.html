@@ -1,0 +1,42 @@
+<!-- Gemeinsamer Erlebnis-Teil (Hälfte · Film · Infos). Wird von code/web_bauen.py in /1/, /2/ und / eingesetzt. -->
+<section class="erleben" id="erleben">
+  <div class="segment" id="tabs"><button data-t="haelfte" class="an">Aufbau</button><button data-t="film">Film</button><button data-t="infos">Infos</button></div>
+
+  <div class="tab an" id="tab-haelfte">
+    <div class="explo" id="explo">
+      <img src="{{W}}img/ex0.jpg" alt=""><img src="{{W}}img/ex1.jpg" alt=""><img src="{{W}}img/ex2.jpg" alt="Explosionsansicht einer Hälfte">
+      <div class="labels">
+        <span style="left:20.3%;top:45.7%">Kissen</span>
+        <span style="left:32.7%;top:48.2%" class="u">Deckel · Birke</span>
+        <span style="left:50.4%;top:39.3%">Schale · Alu 1,5 mm</span>
+        <span style="left:38.2%;top:62.9%" class="u">Verschluss</span>
+        <span style="left:67.2%;top:55.3%">Lagerdeckel</span>
+        <span style="left:72.4%;top:56.3%" class="u">Kugellager</span>
+      </div>
+    </div>
+    <input type="range" class="regler" id="exploRegler" min="0" max="100" value="0">
+    <div class="skala"><span>zusammen</span><span>zerlegt</span></div>
+    <p class="text">Eine Hälfte besteht aus wenigen Teilen: Alu-Schale mit umgebogenem Rand, EPP-Kern, Deckel aus Birke, Kissen, Drehverschluss und Kugellager im Pol. Alles lose gesteckt oder geschraubt – sortenrein trennbar.</p>
+  </div>
+
+  <div class="tab" id="tab-film">
+    <div class="scrub" id="scrub"><img alt="DU-O Film"><div class="hinweis">← Mit dem Finger wischen →</div></div>
+    <input type="range" class="regler" id="scrubRegler" min="0" max="84" value="0">
+    <p class="text">Der Film in deinem Tempo: rollen, drehen, beide Knöpfe drücken, öffnen, zwei Sitze.</p>
+  </div>
+
+  <div class="tab" id="tab-infos">
+    <dl class="daten">
+      <div><dt>Durchmesser</dt><dd>600 mm</dd></div>
+      <div><dt>Gewicht</dt><dd>ca. 13 kg</dd></div>
+      <div><dt>Schale</dt><dd>Aluminium 1,5 mm, gedrückt</dd></div>
+      <div><dt>Kern</dt><dd>EPP 45 g/l, recycelbar</dd></div>
+      <div><dt>Deckel</dt><dd>Birke-Multiplex 6 mm</dd></div>
+      <div><dt>Lager</dt><dd>2 × Kugellager pro Pol</dd></div>
+      <div><dt>Fuß</dt><dd>Ring Ø 150 am Pol</dd></div>
+      <div><dt>Verschluss</dt><dd>2 Drehverschlüsse, PA12</dd></div>
+    </dl>
+    <p class="text"><b class="m">Zusammenhalt.</b> Öffnen geht nur, wenn zwei gleichzeitig drücken. <b class="m">Teilen.</b> Aus einer Kugel werden zwei Sitze – jeder hat seine Hälfte.</p>
+    <a class="pille rand" href="{{W}}">Ganze Projektseite →</a>
+  </div>
+</section>

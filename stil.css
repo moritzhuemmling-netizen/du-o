@@ -1,7 +1,38 @@
-:root { --bg: #EFEFEF; --ink: #141414; --grau: #8a8a8a; --or: #E9551F; --weiss: #fff; }
+/* DU-O · gemeinsames Design */
+:root {
+  --bg: #EFEFEF; --kachel: #E6E6E4; --weiss: #fff; --ink: #141414; --grau: #8a8a8a; --linie: #d6d6d4;
+  --or: #E9551F; --or-hell: #ff7a45; --r: 22px;
+  --schrift: "Helvetica Neue", "Neue Haas Grotesk Text", Helvetica, Arial, sans-serif;
+}
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { background: var(--bg); color: var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--bg); color: var(--ink); font-family: var(--schrift); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body { -webkit-tap-highlight-color: transparent; }
 .grau { color: var(--grau); }
 .m { font-weight: 500; }
-img.logo { display: block; height: auto; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+.logo { display: block; height: auto; }
+
+/* Knöpfe / Pillen */
+.pille { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 22px; border-radius: 999px; border: 0; font: 500 16px/1 var(--schrift); color: var(--ink); background: var(--weiss); text-decoration: none; cursor: pointer; transition: transform .15s, background .15s; }
+.pille:active { transform: scale(.97); }
+.pille.or { background: var(--or); color: #fff; }
+.pille.rand { background: transparent; box-shadow: inset 0 0 0 2px var(--ink); }
+
+/* Segment-Umschalter */
+.segment { display: flex; background: var(--kachel); border-radius: 999px; padding: 4px; gap: 4px; }
+.segment button { flex: 1; border: 0; background: transparent; padding: 11px 8px; border-radius: 999px; font: 500 15px var(--schrift); color: var(--grau); cursor: pointer; transition: background .2s, color .2s; }
+.segment button.an { background: var(--weiss); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+/* Bildfolge zum Durchschieben */
+.scrub { position: relative; border-radius: var(--r); overflow: hidden; background: var(--bg); touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+.scrub img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; pointer-events: none; }
+.scrub .hinweis { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 13px; color: var(--grau); transition: opacity .4s; }
+.regler { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; background: var(--linie); outline: none; margin: 18px 0 6px; }
+.regler::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 4px solid var(--or); box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.regler::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 4px solid var(--or); }
+
+/* Einblenden beim Scrollen */
+.ein { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s ease; }
+.ein.sichtbar { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .ein { opacity: 1; transform: none; transition: none; } }

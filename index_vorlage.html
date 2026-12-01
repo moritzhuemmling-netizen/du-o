@@ -1,0 +1,91 @@
+<!-- Vorlage für die Projektseite – code/web_bauen.py setzt TEILE ein und schreibt index.html -->
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#EFEFEF">
+<meta name="description" content="DU-O – eine Kugel zum Rollen, zwei Hälften zum Sitzen. Öffnen geht nur zu zweit.">
+<link rel="icon" href="img/signet.svg">
+<link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="erleben.css">
+<title>DU-O</title>
+<style>
+  body { -webkit-user-select: auto; user-select: auto; }
+  .breite { max-width: 1100px; margin: 0 auto; padding: 0 22px; }
+  nav { position: sticky; top: 0; z-index: 5; background: rgba(239,239,239,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  nav .breite { display: flex; align-items: center; justify-content: space-between; height: 58px; }
+  nav img { width: 82px; }
+  nav a.pille { padding: 10px 18px; font-size: 14px; }
+  .hero { padding: 40px 0 10px; }
+  .hero h1 { font-size: clamp(40px, 7vw, 86px); font-weight: 500; letter-spacing: -.035em; line-height: .98; }
+  .hero p { font-size: clamp(17px, 2vw, 22px); color: var(--grau); margin-top: 18px; max-width: 30ch; line-height: 1.35; }
+  .heldbild { margin-top: 26px; border-radius: 28px; overflow: hidden; background: var(--bg); }
+  .heldbild img { width: 100%; aspect-ratio: 16 / 11; object-fit: cover; object-position: 60% 50%; }
+  section { padding: 70px 0 0; }
+  h2 { font-size: clamp(30px, 4.6vw, 54px); font-weight: 500; letter-spacing: -.03em; line-height: 1.02; }
+  .lead { font-size: 18px; line-height: 1.45; margin-top: 16px; max-width: 46ch; }
+  .film { margin-top: 26px; border-radius: 28px; overflow: hidden; background: var(--bg); }
+  .film video { width: 100%; display: block; aspect-ratio: 4 / 3; object-fit: cover; }
+  .schritte { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 26px; }
+  .schritt { background: var(--kachel); border-radius: var(--r); padding: 18px 16px 14px; }
+  .schritt b { font-weight: 500; font-size: 15px; }
+  .schritt img { margin-top: 10px; width: 100%; }
+  .zwei { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-top: 26px; }
+  .kachel { background: var(--kachel); border-radius: var(--r); overflow: hidden; padding: 22px; }
+  .kachel h3 { font-size: 20px; font-weight: 500; letter-spacing: -.01em; }
+  .kachel p { font-size: 15px; color: var(--grau); margin-top: 6px; line-height: 1.4; }
+  .kachel img { margin-top: 12px; width: 100%; }
+  .knoepfe { display: flex; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+  footer { margin: 90px 0 40px; font-size: 13px; color: var(--grau); line-height: 1.6; }
+  .erleben-rahmen { max-width: 620px; }
+  @media (max-width: 720px) { .schritte { grid-template-columns: 1fr; } .zwei { grid-template-columns: 1fr; } section { padding-top: 54px; } }
+</style>
+</head>
+<body>
+<nav><div class="breite"><img src="img/logo.svg" alt="DU-O" class="logo"><a class="pille or" href="#ausprobieren">Ausprobieren</a></div></nav>
+
+<div class="breite">
+  <div class="hero ein">
+    <h1>Eine Kugel zum Rollen.<br>Zwei Hälften zum Sitzen.</h1>
+    <p>DU-O ist ein Handkarren für zwei. Unterwegs rollt sie, angekommen wird sie zu zwei Sitzen – aber nur, wenn beide mitmachen.</p>
+  </div>
+  <div class="heldbild ein"><img src="img/hero.jpg" alt="DU-O: Alukugel mit zwei eingesteckten Griffen"></div>
+
+  <section class="ein">
+    <h2>Öffnen geht<br>nur zu zweit.</h2>
+    <p class="lead">Zwei Knöpfe liegen sich gegenüber, je einer pro Hälfte. Erst wenn beide gleichzeitig drücken, lassen sich die Hälften gegeneinander drehen.</p>
+    <div class="film"><video src="video/film.mp4" autoplay muted loop playsinline></video></div>
+    <div class="schritte">
+      <div class="schritt"><b>1&nbsp;&nbsp;Drücken und drehen</b><img src="img/P1g.svg" alt=""></div>
+      <div class="schritt"><b>2&nbsp;&nbsp;Auseinander und umdrehen</b><img src="img/P2g.svg" alt=""></div>
+      <div class="schritt"><b>3&nbsp;&nbsp;Hinsetzen</b><img src="img/P3g.svg" alt=""></div>
+    </div>
+  </section>
+
+  <section class="ein">
+    <h2>Jeder hält<br>eine Hälfte.</h2>
+    <div class="zwei">
+      <div class="kachel"><h3>Zwei Sitze</h3><p>Umdrehen, Deckel auf, Kissen raus, Deckel zu, Kissen drauf.</p><img src="img/sitze.jpg" alt="Zwei Sitze"></div>
+      <div class="kachel"><h3>Rollen</h3><p>Die Kugel rollt auf ihrem Äquator. Die Griffe stecken in Kugellagern in den Polen. Allein kippelt sie, zu zweit rollt sie gerade.</p><img src="img/G_Bg.svg" alt=""></div>
+    </div>
+  </section>
+
+  <section class="ein">
+    <h2>Im eigenen Tempo.</h2>
+    <p class="lead">Zerleg eine Hälfte, wisch durch den Film oder schau dir die Daten an.</p>
+    <div class="erleben-rahmen">{{TEILE}}</div>
+  </section>
+
+  <section class="ein" id="ausprobieren">
+    <h2>Ausprobieren.</h2>
+    <p class="lead">Am Plakat hängt ein iPad. Zwei Personen scannen je einen Knopf und drücken gleichzeitig – dann öffnet sich die Kugel im Film.</p>
+    <div class="knoepfe"><a class="pille or" href="1/">Knopf 1</a><a class="pille or" href="2/">Knopf 2</a></div>
+  </section>
+
+  <footer>DU-O · Handkarren · Moritz Hümmling · Industriedesign, 3. Semester · OTH Regensburg · 2026</footer>
+</div>
+<script src="scrub.js"></script>
+<script>DUO_erleben('');</script>
+</body>
+</html>
