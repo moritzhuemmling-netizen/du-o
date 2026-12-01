@@ -98,8 +98,8 @@
     if (ms !== gemeldet) { gemeldet = ms; DUO.senden('knoepfe', { k1: h1, k2: h2, da1: istDa(1), da2: istDa(2) }); }
     if (zustand === 'warten') {
       if (h1 && h2) return oeffnen();
-      if (h1 || h2) $('h1').textContent = 'Knopf ' + (h1 ? 1 : 2) + ' hält. Wo ist Knopf ' + (h1 ? 2 : 1) + '?';
-      else $('h1').textContent = 'Scannt die beiden Knöpfe.';
+      if (h1 || h2) { $('h1').textContent = 'Knopf ' + (h1 ? 1 : 2) + ' hält.'; $('h2').textContent = 'Wo ist Knopf ' + (h1 ? 2 : 1) + '? Gleichzeitig drücken.'; }
+      else { $('h1').textContent = 'Scannt die beiden Knöpfe.'; $('h2').textContent = 'Drückt gleichzeitig – dann öffnet sie sich. Oder hier direkt auf die Knöpfe tippen.'; }
       if (Date.now() - wartetSeit > WARTEN_MAX) { DUO.senden('status', { s: 'zu' }, true); vonVorn(); }
     }
     if (zustand === 'ende' && Date.now() - endeSeit > ENDE_HALTEN) { DUO.senden('status', { s: 'zu' }, true); vonVorn(); }
