@@ -92,7 +92,7 @@
   // ---------- Bildgenaues Anhalten bei PAUSE
   function pruefe(t) {
     if (z === 'intro' && modus === 'interaktiv' && t >= PAUSE - 1.5 * BILD) {
-      V.pause(); if (Math.abs(V.currentTime - PAUSE) > 0.01) V.currentTime = PAUSE;
+      V.pause(); if (Math.abs(V.currentTime - PAUSE) > 0.002) V.currentTime = PAUSE;
       warten();
     }
   }
@@ -109,7 +109,13 @@
       if (my !== lauf) return;
       Z.onended = function () { if (my !== lauf) return; setTimeout(function () { if (my === lauf) fertig(); }, HALTEN); };
       spiel(Z);
-      naechsterFrame(Z, function () { if (my !== lauf) return; Z.classList.add('an'); B.classList.remove('an'); V.pause(); });
+      var zeigen = einmal(function () { if (my !== lauf) return; Z.classList.add('an'); B.classList.remove('an'); V.pause(); });
+      naechsterFrame(Z, zeigen, 300);
+      (function laeuft() {     // Safari meldet Bilder unsichtbarer Videos nicht → zeigen, sobald Z wirklich weiterläuft
+        if (my !== lauf) return;
+        if (!Z.paused && Z.currentTime - start > 0.012) return zeigen();
+        requestAnimationFrame(laeuft);
+      })();
     }
     Z.pause(); seekDann(Z, start, los);
   }
