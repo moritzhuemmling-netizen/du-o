@@ -46,5 +46,5 @@ window.DUO_erleben = function (W) {
     });
   });
   DUO_explosion(document.getElementById('explo'), document.getElementById('exploRegler'), W);
-  DUO_scrub(document.getElementById('scrub'), 87, function (i) { return W + 'film/f_' + String(i).padStart(3, '0') + '.jpg'; }, document.getElementById('scrubRegler'));
+  DUO_scrub(document.getElementById('scrub'), 94, function (i) { return W + 'film/f_' + String(i).padStart(3, '0') + '.jpg'; }, document.getElementById('scrubRegler'));
 };
