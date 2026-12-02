@@ -85,13 +85,15 @@
   .seite.halt .pfeil { transform: scale(1.12); }
   .netz { position: fixed; bottom: 1.6vh; right: 1.6vh; width: .9vh; height: .9vh; border-radius: 50%; background: #bbb; opacity: .5; }
   .netz.ok { background: #3a3; }
-  .start { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); z-index: 9; cursor: pointer; }
+  .start { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); z-index: 9; cursor: pointer; transition: opacity .8s ease; }
+  .start.weg { opacity: 0; pointer-events: none; }
+  .start p { transition: opacity .4s; } .start.laedt p { opacity: .45; }
   .start img { width: 38vw; } .start p { text-align: center; margin-top: 3vh; font-size: 2.2vh; color: var(--grau); }
 </style>
 </head>
 <body>
-<video id="film" src="../video/film.mp4" muted playsinline preload="auto"></video>
-<video id="zu" src="../video/zu.mp4" playsinline preload="auto"></video>
+<video id="film" muted playsinline preload="auto"></video>
+<video id="zu" playsinline preload="auto"></video>
 <div id="blende"></div>
 <div class="ebene" id="v-menu"><div class="menue">
   <img src="../img/logo.svg" alt="DU-O" class="mlogo">
@@ -124,7 +126,7 @@
 <div class="pillen"><span id="p1">Knopf 1</span><span id="p2">Knopf 2</span></div>
 <div class="hinweis" id="hinweis"><b id="h1"></b><span id="h2"></span></div>
 <div class="netz" id="netz"></div>
-<div class="start" id="start"><div><img src="../img/logo.svg" alt="DU-O" class="logo"><p>Antippen zum Starten</p></div></div>
+<div class="start laedt" id="start"><div><img src="../img/logo.svg" alt="DU-O" class="logo"><p id="startText">Lädt …</p></div></div>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="../net.js"></script>

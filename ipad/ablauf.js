@@ -224,14 +224,37 @@
     }
   }, function (n) { $('netz').classList.toggle('ok', n > 0); if (n > 0 && z !== 'start') melde(); });
 
+  // ---------- Vorladen: Safari auf dem iPad lädt Videos sonst erst beim Abspielen → Ruckeln am Anfang.
+  // Beide Videos komplett als Blob in den Speicher (zusammen ~3 MB), dann erst „Antippen zum Starten“.
+  var bereit = false, gestartet = false;
+  function vorladen(el, url) {
+    return fetch(url).then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+      .then(function (b) { el.src = URL.createObjectURL(b); }, function () { el.src = url; })
+      .then(function () {
+        el.load();
+        return new Promise(function (ok) {
+          if (el.readyState >= 4) return ok();
+          el.addEventListener('canplaythrough', ok, { once: true }); el.addEventListener('error', ok, { once: true }); setTimeout(ok, 8000);
+        });
+      });
+  }
+  function startBereit() { if (bereit) return; bereit = true; $('start').classList.remove('laedt'); $('startText').textContent = 'Antippen zum Starten'; }
+  Promise.all([vorladen(V, '../video/film.mp4'), vorladen(Z, '../video/zu.mp4')]).then(startBereit);
+  setTimeout(startBereit, 12000);   // Sicherheitsnetz bei sehr langsamem Netz
+
   function starten() {
-    $('start').style.display = 'none'; lageRinge();
-    // Ton für den Abspann in Safari freischalten: Z einmal in der Nutzergeste starten (Anfang ist stumm)
+    if (!bereit || gestartet) return; gestartet = true; lageRinge();
+    // Ton freischalten – beides in der Nutzergeste. Z kurz an/aus (sein Anfang ist stumm), V startet direkt den Film.
     Z.muted = false; Z.volume = 1;
     var p = Z.play(); var stop = function () { Z.pause(); try { Z.currentTime = 0; } catch (x) {} };
     if (p && p.then) p.then(stop, stop); else stop();
-    V.muted = false; V.volume = 1; spiel(V); V.pause();   // V hat jetzt Ton → ebenfalls in der Geste freischalten
-    vonVorn();
+    V.muted = false; V.volume = 1;
+    ++lauf; ebene(null); titel(''); hinweis(''); setze('intro'); ansicht('knopf');
+    if (V.currentTime > 0.01) V.currentTime = 0;
+    spiel(V);
+    naechsterFrame(V, function () {   // Logo erst wegblenden, wenn das erste Filmbild wirklich läuft
+      $('start').classList.add('weg'); setTimeout(function () { $('start').style.display = 'none'; }, 900);
+    }, 600);
     if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {});
   }
   $('start').addEventListener('click', starten);
