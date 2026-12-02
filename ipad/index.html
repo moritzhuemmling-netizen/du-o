@@ -27,7 +27,9 @@
   .ebene.an { opacity: 1; }
   #v-aufbau .stapel { position: relative; width: 92vw; aspect-ratio: 16 / 9; max-height: 80vh; }
   #v-aufbau img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-  #v-aufbau img + img { opacity: 0; }
+  .exlabels { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; }
+  .exlabels span { position: absolute; transform: translate(-50%, -260%); font: 500 1.9vh var(--schrift); background: rgba(255,255,255,.92); padding: .6vh 1.3vh; border-radius: 99px; white-space: nowrap; }
+  .exlabels span.u { transform: translate(-50%, 160%); }
   #v-film img { width: 100%; height: 100%; object-fit: cover; }
   #v-infos .raster { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.2vh 4vw; width: 84vw; }
   #v-infos dt { font-size: 2vh; color: var(--grau); } #v-infos dd { font-size: 4.6vh; font-weight: 500; letter-spacing: -.02em; margin-top: .6vh; }
@@ -68,7 +70,7 @@
 </head>
 <body>
 <video id="film" src="../video/film.mp4" muted playsinline preload="auto"></video>
-<div class="ebene" id="v-aufbau"><div class="stapel"><img src="../img/ex0_gross.jpg" alt=""><img src="../img/ex1_gross.jpg" alt=""><img src="../img/ex2_gross.jpg" alt=""></div></div>
+<div class="ebene" id="v-aufbau"><div class="stapel"><img id="exImg" alt=""><div class="exlabels" id="exLabels"></div></div></div>
 <div class="ebene" id="v-film"><img id="filmBild" alt=""></div>
 <div class="ebene" id="v-infos"><dl class="raster">
   <h3>DU-O</h3>
@@ -125,7 +127,15 @@
 
   // ---------- Regler-Glättung: Werte vom Handy kommen in Sprüngen, das iPad gleitet weich hinterher
   var ziel = { aufbau: 0, film: 0 }, ist = { aufbau: 0, film: 0 }, gezeigt = { aufbau: -1, film: -1 };
-  function zeigeAufbau(v) { var l = document.querySelectorAll('#v-aufbau img'); l[1].style.opacity = Math.min(1, v * 2); l[2].style.opacity = Math.max(0, v * 2 - 1); }
+  var EX_N = 48, exBilder = [];
+  for (var j = 1; j <= EX_N; j++) { var e = new Image(); e.src = '../img/explo/e_' + String(j).padStart(2, '0') + '.jpg'; exBilder.push(e); }
+  function zeigeAufbau(v) { var i = Math.round(v * (EX_N - 1)); if (i !== gezeigt.aufbau) { gezeigt.aufbau = i; $('exImg').src = exBilder[i].src; } $('exLabels').style.opacity = Math.max(0, (v - .85) / .15); }
+  fetch('../img/explo/punkte.json').then(function (r) { return r.json(); }).then(function (P) {
+    var T = { Kissen: 'Kissen', Deckel: 'Deckel · Birke', Kern: 'EPP-Kern', Verschluss: 'Verschluss', Schale: 'Schale · Alu 1,5 mm', 'Fußring': 'Fußring Ø 150', Kugellager: 'Kugellager' };
+    var unten = { Deckel: 1, Verschluss: 1, 'Fußring': 1 };
+    Object.keys(T).forEach(function (k) { if (!P[k]) return; var s = document.createElement('span'); s.textContent = T[k]; s.style.left = P[k][0] * 100 + '%'; s.style.top = P[k][1] * 100 + '%'; if (unten[k]) s.className = 'u'; $('exLabels').appendChild(s); });
+  }).catch(function () {});
+  zeigeAufbau(0);
   function zeigeFilm(v) { var i = Math.round(v * (FILM_N - 1)); if (i !== gezeigt.film) { gezeigt.film = i; $('filmBild').src = filmBilder[i].src; } }
   (function schleife() {
     ['aufbau', 'film'].forEach(function (t) {

@@ -58,7 +58,9 @@
     if (Date.now() - letzt > 60) { DUO.senden('regler', { k: K, typ: typ, v: v }); letzt = Date.now(); ausstehend = null; }
   }
   setInterval(function () { if (ausstehend) { DUO.senden('regler', { k: K, typ: ausstehend.typ, v: ausstehend.v }); letzt = Date.now(); ausstehend = null; } }, 80);
-  function exSetze(v) { var l = $('exBild').querySelectorAll('img'); l[1].style.opacity = Math.min(1, v * 2); l[2].style.opacity = Math.max(0, v * 2 - 1); }
+  var EX_N = 48, exBilder = [];
+  for (var j = 1; j <= EX_N; j++) { var e = new Image(); e.src = '../img/explo/e_' + String(j).padStart(2, '0') + '.jpg'; exBilder.push(e); }
+  function exSetze(v) { $('exImg').src = exBilder[Math.round(v * (EX_N - 1))].src; }
   function filmSetze(v) { $('wischBild').src = filmBilder[Math.round(v * (FILM_N - 1))].src; }
   $('exRegler').addEventListener('input', function () { var v = this.value / 1000; exSetze(v); sende('aufbau', v); });
   $('filmRegler').addEventListener('input', function () { var v = this.value / 1000; filmSetze(v); sende('film', v); });

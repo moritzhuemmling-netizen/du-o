@@ -18,14 +18,10 @@
   };
 
   // Explosion: drei Stufen überblenden (0 / halb / ganz), Beschriftung erscheint bei ganz
-  window.DUO_explosion = function (wurzel, regler) {
-    var lagen = wurzel.querySelectorAll('img'), labels = wurzel.querySelector('.labels');
-    function setze(v) {
-      v = Math.max(0, Math.min(1, v));
-      lagen[1].style.opacity = Math.min(1, v * 2);          // übereinander gestapelt: 0 → halb → ganz
-      lagen[2].style.opacity = Math.max(0, v * 2 - 1);
-      if (labels) labels.style.opacity = Math.max(0, (v - .8) * 5);
-    }
+  window.DUO_explosion = function (wurzel, regler, W) {
+    var N = 48, bilder = [], img = wurzel.querySelector('img');
+    for (var i = 1; i <= N; i++) { var b = new Image(); b.src = (W || '') + 'img/explo/e_' + String(i).padStart(2, '0') + '.jpg'; bilder.push(b); }
+    function setze(v) { img.src = bilder[Math.round(Math.max(0, Math.min(1, v)) * (N - 1))].src; }
     regler.addEventListener('input', function () { setze(regler.value / 100); });
     setze(0);
     return { setze: setze };
@@ -49,6 +45,6 @@ window.DUO_erleben = function (W) {
       document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('an', t.id === 'tab-' + b.dataset.t); });
     });
   });
-  DUO_explosion(document.getElementById('explo'), document.getElementById('exploRegler'));
+  DUO_explosion(document.getElementById('explo'), document.getElementById('exploRegler'), W);
   DUO_scrub(document.getElementById('scrub'), 87, function (i) { return W + 'film/f_' + String(i).padStart(3, '0') + '.jpg'; }, document.getElementById('scrubRegler'));
 };
