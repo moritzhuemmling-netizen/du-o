@@ -3,6 +3,7 @@
 (function () {
   var K = window.KNOPF, ANDERER = K === 1 ? 2 : 1;
   var $ = function (i) { return document.getElementById(i); };
+  var HF = $('handyFilm');
   var ansicht = 'knopf', haelt = false, takt = null, seit = 0, andererHaelt = false, geoeffnet = false;
 
   function zeige(v) {
@@ -46,7 +47,10 @@
 
   // ---------- Menü und Zurück
   document.querySelectorAll('[data-v]').forEach(function (b) {
-    b.addEventListener('click', function () { DUO.senden('wahl', { k: K, v: b.dataset.v, neu: !!b.dataset.neu }); zeige(b.dataset.v); });
+    b.addEventListener('click', function () {
+      if (b.dataset.v === 'film') { HF.muted = false; filmStart(); }   // in der Geste starten → Ton erlaubt
+      DUO.senden('wahl', { k: K, v: b.dataset.v, neu: !!b.dataset.neu }); zeige(b.dataset.v);
+    });
   });
 
   // ---------- Aufbau-Animation (Bildfolge 0 → zerlegt) und Film von vorn – gestartet vom iPad, synchron auf beiden Handys
@@ -61,9 +65,12 @@
       if (u < 1) exLauf = requestAnimationFrame(schritt); else $('teile').classList.add('an');
     })(t0);
   }
-  var HF = $('handyFilm');
-  function filmStart() { try { HF.currentTime = 0; } catch (x) {} var p = HF.play(); if (p && p.catch) p.catch(function () {}); }
-  HF.addEventListener('timeupdate', function () { if (HF.duration && HF.currentTime >= HF.duration - 2.82) HF.pause(); });
+  var filmSeit = 0;
+  function filmStart() {   // ohne Geste (anderes Handy) blockt Safari Ton → dann stumm weiter
+    if (Date.now() - filmSeit < 3000) return; filmSeit = Date.now();
+    try { HF.currentTime = 0; } catch (x) {}
+    var p = HF.play(); if (p && p.catch) p.catch(function () { HF.muted = true; HF.play().catch(function () {}); });
+  }
   exSetze(0);
 
   // ---------- Nachrichten

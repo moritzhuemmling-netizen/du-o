@@ -30,7 +30,10 @@
   .exlabels { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; }
   .exlabels span { position: absolute; transform: translate(-50%, -260%); font: 500 1.9vh var(--schrift); background: rgba(255,255,255,.92); padding: .6vh 1.3vh; border-radius: 99px; white-space: nowrap; }
   .exlabels span.u { transform: translate(-50%, 160%); }
-  #v-film img { width: 100%; height: 100%; object-fit: cover; }
+  #zu { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--bg); opacity: 0; }
+  #zu.an { opacity: 1; }
+  #blende { position: fixed; inset: 0; background: var(--bg); opacity: 0; pointer-events: none; transition: opacity .32s ease; }
+  #blende.an { opacity: 1; }
   .infos { width: 86vw; }
   .infos h3 { font-size: 7vh; font-weight: 500; letter-spacing: -.035em; line-height: 1; margin-bottom: 3.5vh; }
   .infos h3 span { font-size: 2.6vh; color: var(--grau); font-weight: 400; letter-spacing: 0; margin-left: 1.5vw; }
@@ -76,8 +79,9 @@
 </head>
 <body>
 <video id="film" src="../video/film.mp4" muted playsinline preload="auto"></video>
+<video id="zu" src="../video/zu.mp4" playsinline preload="auto"></video>
+<div id="blende"></div>
 <div class="ebene" id="v-aufbau"><div class="stapel"><img id="exImg" alt=""><div class="exlabels" id="exLabels"></div></div></div>
-<div class="ebene" id="v-film"><img id="filmBild" alt=""></div>
 <div class="ebene" id="v-infos"><div class="infos">
   <h3>DU-O <span>Handkarren für zwei</span></h3>
   <table>
@@ -103,161 +107,6 @@
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="../net.js"></script>
 <script src="../pfeil.js"></script>
-<script>
-(function () {
-  var $ = function (i) { return document.getElementById(i); };
-  var V = $('film');
-  var PAUSE = 4.24, ABSPANN = 2.82, FILM_N = 94;
-  var KNOPF = { 1: [0.4537, 0.6682], 2: [0.5023, 0.3646] };
-  var WARTEN_MAX = 45000, MENUE_MAX = 75000;
-  var modus = 'interaktiv', z = 'start', wartetSeit = 0, aktiv = 0;
-  var knopf = { 1: { handy: 0, touch: false, da: 0 }, 2: { handy: 0, touch: false, da: 0 } };
-  var gemeldet = null, filmBilder = [];
-  for (var i = 1; i <= FILM_N; i++) { var b = new Image(); b.src = '../film/f_' + String(i).padStart(3, '0') + '.jpg'; filmBilder.push(b); }
-  window.DUO_ZUSTAND = function () { return z; };
-  function menueT() { return (V.duration || 13.6) - ABSPANN; }
-  function idx(t) { return Math.max(0, Math.min(FILM_N - 1, Math.round(t * 25 / 4))); }
-
-  function haelt(k) { return knopf[k].touch || (Date.now() - knopf[k].handy < 900); }
-  function hinweis(a, b) { $('h1').textContent = a || ''; $('h2').textContent = b || ''; $('hinweis').classList.toggle('an', !!a); }
-  function ebene(name) { ['aufbau', 'film', 'infos'].forEach(function (n) { $('v-' + n).classList.toggle('an', n === name); }); }
-  function titel(t) { $('titel').textContent = t || ''; $('titel').classList.toggle('an', !!t); }
-  function ansicht(v) { DUO.senden('ansicht', { v: v }, true); }
-  function melde() { DUO.senden('ipad', { z: z, m: modus, t: +V.currentTime.toFixed(1) }, true); }
-  function setze(n) { z = n; document.body.className = 'z-' + n; melde(); }
-  function spiel() { var p = V.play(); if (p && p.catch) p.catch(function () {}); }
-
-  function lageRinge() {
-    var vw = V.videoWidth || 1280, vh = V.videoHeight || 960, W = innerWidth, H = innerHeight;
-    var s = Math.max(W / vw, H / vh), dx = (W - vw * s) / 2, dy = (H - vh * s) / 2;
-    [1, 2].forEach(function (k) {
-      var x = dx + KNOPF[k][0] * vw * s, y = dy + KNOPF[k][1] * vh * s;
-      ['r', 't'].forEach(function (p) { $(p + k).style.left = x + 'px'; $(p + k).style.top = y + 'px'; });
-    });
-  }
-  addEventListener('resize', lageRinge); V.addEventListener('loadedmetadata', lageRinge);
-
-  // ---------- Regler-Glättung: Werte vom Handy kommen in Sprüngen, das iPad gleitet weich hinterher
-  var ziel = { aufbau: 0, film: 0 }, ist = { aufbau: 0, film: 0 }, gezeigt = { aufbau: -1, film: -1 };
-  var EX_N = 48, exBilder = [];
-  for (var j = 1; j <= EX_N; j++) { var e = new Image(); e.src = '../img/explo/e_' + String(j).padStart(2, '0') + '.jpg'; exBilder.push(e); }
-  function zeigeAufbau(v) { var i = Math.round(v * (EX_N - 1)); if (i !== gezeigt.aufbau) { gezeigt.aufbau = i; $('exImg').src = exBilder[i].src; } $('exLabels').style.opacity = Math.max(0, (v - .85) / .15); }
-  fetch('../img/explo/punkte.json').then(function (r) { return r.json(); }).then(function (P) {
-    var T = { Kissen: 'Kissen', Deckel: 'Deckel · Birke', Kern: 'EPP-Kern', Verschluss: 'Verschluss', Schale: 'Schale · Alu 1,5 mm', 'Fußring': 'Fußring Ø 150', Kugellager: 'Kugellager' };
-    var unten = { Deckel: 1, Verschluss: 1, 'Fußring': 1 };
-    Object.keys(T).forEach(function (k) { if (!P[k]) return; var s = document.createElement('span'); s.textContent = T[k]; s.style.left = P[k][0] * 100 + '%'; s.style.top = P[k][1] * 100 + '%'; if (unten[k]) s.className = 'u'; $('exLabels').appendChild(s); });
-  }).catch(function () {});
-  zeigeAufbau(0);
-  function zeigeFilm(v) { var i = Math.round(v * (FILM_N - 1)); if (i !== gezeigt.film) { gezeigt.film = i; $('filmBild').src = filmBilder[i].src; } }
-  (function schleife() {
-    ['aufbau', 'film'].forEach(function (t) {
-      var d = ziel[t] - ist[t]; if (Math.abs(d) < 0.0005) return;
-      ist[t] += d * 0.22; if (t === 'aufbau') zeigeAufbau(ist[t]); else zeigeFilm(ist[t]);
-    });
-    requestAnimationFrame(schleife);
-  })();
-
-  var exLauf = null;
-  function aufbauAnimation() {
-    if (!window._exPfeile) window._exPfeile = DUO_aufbauPfeile(document.querySelector('#v-aufbau .stapel'), '../');
-    cancelAnimationFrame(exLauf); zeigeAufbau(0); var t0 = performance.now(), D = 2600;
-    (function schritt(t) { var u = Math.min(1, (t - t0) / D), e = u * u * (3 - 2 * u); zeigeAufbau(e); window._exPfeile.setze(e); if (u < 1) exLauf = requestAnimationFrame(schritt); })(t0);
-  }
-
-  // ---------- Ablauf
-  function vonVorn() { ebene(null); titel(''); hinweis(''); V.currentTime = 0; spiel(); setze('intro'); ansicht('knopf'); }
-  function warten() { V.pause(); V.currentTime = PAUSE; ebene(null); titel(''); setze('warten'); wartetSeit = Date.now(); ansicht('knopf'); }
-  function oeffnen() { if (V.currentTime < PAUSE - 0.05) V.currentTime = PAUSE; spiel(); setze('oeffnen'); hinweis(''); ansicht('oeffnet'); }
-  function menue() {
-    V.pause(); ebene(null); titel(''); setze('menu'); aktiv = Date.now(); ansicht('menu');
-    hinweis('Offen. Zu zweit.', 'Wählt auf dem Handy: Aufbau · Film · Infos · Schließen');
-  }
-  function zeigeAnsicht(v) {
-    aktiv = Date.now();
-    if (v === 'menu') return menue();
-    if (v === 'aufbau') { setze('aufbau'); ebene('aufbau'); titel('Aufbau'); hinweis(''); aufbauAnimation(); }
-    if (v === 'film') { setze('film'); ebene(null); titel(''); hinweis(''); V.currentTime = 0; spiel(); }
-    if (v === 'infos') { setze('infos'); ebene('infos'); titel(''); hinweis(''); }
-    if (v === 'schliessen') { setze('schliessen'); ebene(null); V.currentTime = menueT(); titel(''); hinweis('Gemeinsam schließen.', 'Beide gleichzeitig drücken'); }
-    ansicht(v);
-  }
-  function zumachen() {   // Film rückwärts (Bildfolge) bis zur geschlossenen Kugel, dann wieder warten
-    setze('zumachen'); hinweis(''); titel(''); ansicht('knopf');
-    var von = idx(menueT()), bis = idx(PAUSE), n = 0, schritte = 60;
-    $('filmBild').src = filmBilder[von].src; ebene('film');
-    var t = setInterval(function () {
-      n++; var e = n / schritte, e2 = e * e * (3 - 2 * e);
-      $('filmBild').src = filmBilder[Math.round(von + (bis - von) * e2)].src;
-      if (n >= schritte) { clearInterval(t); abspann(); }
-    }, 40);
-  }
-
-  V.addEventListener('timeupdate', function () {
-    if (z === 'intro' && modus === 'interaktiv' && V.currentTime >= PAUSE) warten();
-    if (z === 'oeffnen' && modus === 'interaktiv' && V.currentTime >= menueT()) menue();
-    if (z === 'film' && V.currentTime >= menueT()) { V.pause(); hinweis('↺ Nochmal am Handy', ''); }
-  });
-  function abspann() { ebene(null); V.currentTime = Math.max(0, (V.duration || 15) - ABSPANN); V.muted = false; spiel(); setze('abspann'); }
-  V.addEventListener('ended', function () { if (z === 'abspann') return warten(); if (modus === 'auto' || z === 'intro' || z === 'oeffnen') setTimeout(vonVorn, 1500); });
-
-  setInterval(function () {
-    if (z === 'start') return;
-    var h1 = haelt(1), h2 = haelt(2);
-    [1, 2].forEach(function (k) {
-      var h = k === 1 ? h1 : h2, da = Date.now() - knopf[k].da < 6000;
-      $('r' + k).classList.toggle('halt', h); $('p' + k).classList.toggle('an', h);
-      $('s' + k).classList.toggle('halt', h); $('s' + k).classList.toggle('da', da && !h);
-      $('st' + k).textContent = h ? 'drückt' : (da ? '✓ verbunden – drücken' : 'QR-Code ' + (k === 1 ? 'links' : 'rechts') + ' scannen');
-    });
-    var ms = (h1 ? '1' : '') + (h2 ? '2' : '');
-    if (ms !== gemeldet) { gemeldet = ms; DUO.senden('knoepfe', { k1: h1, k2: h2 }); }
-    if (z === 'warten') {
-      if (h1 && h2) return oeffnen();
-      if (h1 || h2) hinweis('Knopf ' + (h1 ? 1 : 2) + ' drückt.', 'Jetzt Knopf ' + (h1 ? 2 : 1) + ' – gleichzeitig!');
-      else hinweis('');
-      if (Date.now() - wartetSeit > WARTEN_MAX) vonVorn();
-    }
-    if (z === 'schliessen' && h1 && h2) return zumachen();
-    if (['menu', 'aufbau', 'film', 'infos', 'schliessen'].indexOf(z) >= 0 && Date.now() - aktiv > MENUE_MAX) zumachen();
-  }, 100);
-  setInterval(function () { if (z !== 'start') melde(); }, 2000);
-
-  // Touch direkt auf den leuchtenden Knöpfen (zwei Finger)
-  var finger = {};
-  [1, 2].forEach(function (k) {
-    var el = $('t' + k);
-    el.addEventListener('pointerdown', function (e) { e.preventDefault(); finger[e.pointerId] = k; knopf[k].touch = true; try { el.setPointerCapture(e.pointerId); } catch (x) {} });
-    var los = function (e) { if (finger[e.pointerId] === k) { delete finger[e.pointerId]; knopf[k].touch = Object.keys(finger).some(function (p) { return finger[p] === k; }); } };
-    el.addEventListener('pointerup', los); el.addEventListener('pointercancel', los); el.addEventListener('lostpointercapture', los);
-  });
-
-  DUO.start(function (thema, m) {
-    var k = Number(m.k);
-    if (thema === 'halten' && (k === 1 || k === 2)) { knopf[k].handy = Date.now(); knopf[k].da = Date.now(); }
-    if (thema === 'da' && (k === 1 || k === 2)) knopf[k].da = Date.now();
-    if (thema === 'los' && (k === 1 || k === 2)) knopf[k].handy = 0;
-    if (thema === 'wahl' && m.v && ['menu', 'aufbau', 'film', 'infos', 'schliessen'].indexOf(z) >= 0) zeigeAnsicht(m.v);
-    if (thema === 'regler' && m.typ) {
-      aktiv = Date.now();
-      ziel[m.typ] = Math.max(0, Math.min(1, +m.v));
-      DUO.senden('regler_ist', { k: k, typ: m.typ, v: m.v });
-    }
-    if (thema === 'modus' && m.m) { modus = m.m; if (modus === 'auto' && ['warten', 'menu', 'aufbau', 'film', 'infos', 'schliessen'].indexOf(z) >= 0) vonVorn(); melde(); }
-    if (thema === 'befehl' && z !== 'start') {
-      if (m.c === 'neustart') vonVorn();
-      if (m.c === 'oeffnen') { if (z === 'warten' || z === 'intro') oeffnen(); }
-      if (m.c === 'pause') { V.pause(); setze('pause'); }
-      if (m.c === 'weiter') { spiel(); setze(V.currentTime < PAUSE ? 'intro' : 'oeffnen'); }
-    }
-  }, function (n) { $('netz').classList.toggle('ok', n > 0); if (n > 0 && z !== 'start') melde(); });
-
-  function starten() {
-    $('start').style.display = 'none'; V.muted = false; V.volume = 1; lageRinge(); vonVorn();
-    if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {});
-  }
-  $('start').addEventListener('click', starten);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); });
-})();
-</script>
+<script src="ablauf.js"></script>
 </body>
 </html>
