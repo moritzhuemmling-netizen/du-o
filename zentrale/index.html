@@ -67,7 +67,7 @@
   var ipad = { zeit: 0, z: '', m: '' }, da = { 1: 0, 2: 0 }, haelt = { 1: false, 2: false }, zaehler = 0, modus = null;
   var TEXT = { interaktiv: 'Der Film hält vor dem Knopfdruck an und läuft erst weiter, wenn zwei Personen gleichzeitig ihren Knopf drücken (Handy oder direkt am iPad).',
                auto: 'Der Film läuft in Schleife durch, ohne auf die Knöpfe zu warten. Gut, wenn gerade niemand davorsteht.' };
-  var ZUSTAND = { intro: 'läuft (Intro)', warten: 'wartet auf zwei Knöpfe', oeffnen: 'öffnet sich', ende: 'offen', pause: 'pausiert', start: 'Startbildschirm' };
+  var ZUSTAND = { intro: 'läuft (Intro)', warten: 'wartet auf zwei Knöpfe', oeffnen: 'öffnet sich', menu: 'offen · Menü', aufbau: 'zeigt Aufbau', film: 'zeigt Film', infos: 'zeigt Infos', schliessen: 'wartet aufs Schließen', zumachen: 'schließt', pause: 'pausiert', start: 'Startbildschirm' };
   function log(t) { var d = new Date(); $('protokoll').insertAdjacentHTML('afterbegin', '<div>' + d.toLocaleTimeString('de-DE') + ' · ' + t + '</div>'); }
   function zeigeModus(m) { modus = m; document.querySelectorAll('#modus button').forEach(function (b) { b.classList.toggle('an', b.dataset.m === m); }); $('modusText').textContent = TEXT[m] || ''; }
 
@@ -83,7 +83,7 @@
     if (thema === 'modus' && m.m) zeigeModus(m.m);
     if (thema === 'da' || thema === 'halten') { var k = Number(m.k); if (k === 1 || k === 2) da[k] = Date.now(); }
     if (thema === 'knoepfe') { haelt[1] = !!m.k1; haelt[2] = !!m.k2; }
-    if (thema === 'status' && m.s === 'oeffnet' && Date.now() - m.t < 5000) { zaehler++; $('zaehler').textContent = zaehler + ' ×'; log('Kugel wurde geöffnet'); }
+    if (thema === 'ansicht' && m.v === 'oeffnet' && Date.now() - m.t < 5000) { zaehler++; $('zaehler').textContent = zaehler + ' ×'; log('Kugel wurde geöffnet'); }
   }, function (n) { $('netz').classList.toggle('an', n > 0); });
 
   setInterval(function () {

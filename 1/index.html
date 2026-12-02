@@ -3,109 +3,141 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#EFEFEF">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="../img/signet.svg">
 <link rel="stylesheet" href="../stil.css">
-<link rel="stylesheet" href="../erleben.css">
 <title>DU-O · Knopf 1</title>
 <style>
-  body { padding: max(20px, env(safe-area-inset-top)) 20px 48px; max-width: 520px; margin: 0 auto; }
-  header { display: flex; align-items: center; justify-content: space-between; }
-  header img { width: 96px; }
-  .netz { width: 9px; height: 9px; border-radius: 50%; background: #c8c8c8; }
+  html, body { height: 100%; background: #fff; overflow: hidden; -webkit-user-select: none; user-select: none; }
+  .screen { position: fixed; inset: 0; display: none; flex-direction: column; padding: max(22px, env(safe-area-inset-top)) 22px max(26px, env(safe-area-inset-bottom)); background: #fff; }
+  .screen.an { display: flex; animation: rein .45s ease; }
+  @keyframes rein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .netz { position: fixed; top: max(14px, env(safe-area-inset-top)); right: 16px; width: 7px; height: 7px; border-radius: 50%; background: #d0d0d0; z-index: 3; }
   .netz.ok { background: #2fa84f; }
-  .knopfbereich { min-height: calc(100svh - 120px); display: flex; flex-direction: column; }
-  h1 { font-size: 24px; font-weight: 500; letter-spacing: -.015em; margin-top: 26px; }
-  h1 .grau { font-weight: 400; }
-  .mitte { flex: 1; display: grid; place-items: center; padding: 16px 0; }
-  /* plastischer Knopf */
-  .fassung { width: min(70vw, 320px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
-    background: radial-gradient(circle at 50% 40%, #fafafa 0%, #e4e4e2 62%, #d3d3d0 100%); box-shadow: inset 0 2px 3px rgba(255,255,255,.9), inset 0 -6px 14px rgba(0,0,0,.08), 0 18px 40px rgba(0,0,0,.08); position: relative; }
-  #knopf { width: 56%; aspect-ratio: 1; border-radius: 50%; touch-action: none; cursor: pointer; display: grid; place-items: center;
+
+  /* Knopf-Bildschirm */
+  .knopfwelt { flex: 1; display: grid; place-items: center; }
+  .stapel { display: flex; flex-direction: column; align-items: center; gap: 34px; }
+  .fassung { width: min(66vw, 300px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; position: relative;
+    background: radial-gradient(circle at 50% 38%, #ffffff 0%, #f1f1f0 58%, #e2e2df 100%); box-shadow: inset 0 2px 3px #fff, inset 0 -8px 16px rgba(0,0,0,.06), 0 22px 50px rgba(0,0,0,.07); }
+  .fassung::after { content: ""; pointer-events: none; position: absolute; inset: -16px; border-radius: 50%; border: 3px solid var(--or); opacity: 0; transform: scale(.9); transition: opacity .3s, transform .3s; }
+  .fassung.halt::after { opacity: .55; transform: scale(1); animation: atmen 1.1s ease-in-out infinite; }
+  @keyframes atmen { 50% { transform: scale(1.06); opacity: .2; } }
+  .knopf { width: 58%; aspect-ratio: 1; border-radius: 50%; touch-action: none; cursor: pointer; border: 0;
     background: radial-gradient(circle at 38% 30%, #ff9a6c 0%, #f06a2f 38%, #E9551F 62%, #c9440f 100%);
-    box-shadow: 0 10px 22px rgba(201,68,15,.35), inset 0 3px 4px rgba(255,255,255,.35), inset 0 -8px 14px rgba(120,30,0,.25);
-    transition: transform .12s, box-shadow .12s; color: #fff; font: 500 44px var(--schrift); text-shadow: 0 1px 2px rgba(0,0,0,.15); }
-  #knopf.halt { transform: scale(.93) translateY(3px); box-shadow: 0 3px 8px rgba(201,68,15,.4), inset 0 6px 16px rgba(120,30,0,.35); }
-  .fassung::after { content: ""; pointer-events: none; position: absolute; inset: -14px; border-radius: 50%; border: 3px solid var(--or); opacity: 0; transform: scale(.9); transition: opacity .3s, transform .3s; }
-  .fassung.halt::after { opacity: .5; transform: scale(1); animation: atmen 1.2s ease-in-out infinite; }
-  .fassung.jetzt::after { opacity: .8; transform: scale(1); animation: atmen .8s ease-in-out infinite; }
-  @keyframes atmen { 50% { transform: scale(1.06); opacity: .25; } }
-  #status { font-size: 19px; font-weight: 500; text-align: center; min-height: 62px; letter-spacing: -.01em; }
-  #status .grau { display: block; font-size: 14px; font-weight: 400; margin-top: 6px; }
-  #anderer { margin: 10px auto 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--grau); justify-content: center; }
-  #anderer i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--or); display: inline-block; transition: background .2s; }
-  #anderer.an i { background: var(--or); }
-  .mehr { margin: 22px auto 0; display: block; text-align: center; font-size: 14px; color: var(--grau); text-decoration: none; }
-  .offen-kopf { display: none; margin-top: 26px; }
-  .offen-kopf h2 { font-size: 40px; font-weight: 500; letter-spacing: -.03em; line-height: 1.02; }
-  .offen-kopf p { font-size: 16px; margin-top: 10px; line-height: 1.4; }
-  .ist-offen .knopfbereich { display: none; }
-  .ist-offen .offen-kopf { display: block; animation: auf .6s ease; }
+    box-shadow: 0 12px 26px rgba(201,68,15,.33), inset 0 3px 4px rgba(255,255,255,.35), inset 0 -8px 14px rgba(120,30,0,.25);
+    transition: transform .12s, box-shadow .12s; animation: lockt 2.6s ease-in-out infinite; }
+  @keyframes lockt { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.04); } 90% { transform: scale(.99); } }
+  .knopf.halt { animation: none; transform: scale(.92) translateY(3px); box-shadow: 0 3px 8px rgba(201,68,15,.4), inset 0 7px 18px rgba(120,30,0,.35); }
+  .zeile1 { font-size: 26px; font-weight: 500; letter-spacing: -.02em; text-align: center; }
+  .zeile2 { font-size: 15px; color: var(--grau); text-align: center; margin-top: 6px; min-height: 20px; }
+  .partner { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
+  .partner i { width: 9px; height: 9px; border-radius: 50%; background: #e2e2e2; transition: background .2s, transform .2s; }
+  .partner i.an { background: var(--or); transform: scale(1.25); }
+  .marke { text-align: center; } .marke img { width: 64px; margin: 0 auto; opacity: .9; }
+
+  /* Menü */
+  .kopf { display: flex; align-items: center; gap: 14px; min-height: 40px; }
+  .kopf img { width: 76px; }
+  .zurueck { border: 0; background: #f1f1f0; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; cursor: pointer; }
+  .kopf h2 { font-size: 17px; font-weight: 500; }
+  .gross { font-size: 44px; font-weight: 500; letter-spacing: -.035em; line-height: 1.02; margin: 30px 0 8px; }
+  .liste { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+  .liste button { display: flex; justify-content: space-between; align-items: center; border: 0; background: #f3f3f2; border-radius: 20px; padding: 22px 22px; font: 500 21px var(--schrift); color: var(--ink); cursor: pointer; text-align: left; }
+  .liste button small { display: block; font-size: 13px; font-weight: 400; color: var(--grau); margin-top: 3px; }
+  .liste button.or { background: var(--or); color: #fff; } .liste button.or small { color: rgba(255,255,255,.8); }
+  .liste button::after { content: "→"; font-weight: 400; opacity: .5; }
+
+  /* Steuer-Ansichten */
+  .buehne { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .bildstapel { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: var(--bg); }
+  .bildstapel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .bildstapel img + img { opacity: 0; }
+  .wisch { position: relative; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; background: var(--bg); touch-action: none; }
+  .wisch img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .wisch span { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 13px; color: var(--grau); }
+  .skala { display: flex; justify-content: space-between; font-size: 12px; color: var(--grau); }
+  .tipp { font-size: 14px; color: var(--grau); text-align: center; margin-top: 18px; }
+  .daten { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #e6e6e4; border-radius: 18px; overflow: hidden; margin-top: 22px; }
+  .daten div { background: #fff; padding: 14px 16px; } .daten dt { font-size: 12px; color: var(--grau); } .daten dd { font-size: 15px; font-weight: 500; margin-top: 3px; }
+  .infotext { font-size: 16px; line-height: 1.45; margin-top: 18px; }
+  #s-infos { overflow: auto; }
 </style>
 </head>
 <body>
-<header><img src="../img/logo.svg" alt="DU-O" class="logo"><span class="netz" id="netz"></span></header>
+<span class="netz" id="netz"></span>
 
-<div class="knopfbereich">
-  <h1>Knopf 1 <span class="grau">· Person links</span></h1>
-  <div class="mitte"><div class="fassung" id="fassung"><div id="knopf">1</div></div></div>
-  <div id="status"></div>
-  <div id="anderer"><i></i> Knopf 2 drückt</div>
-  <a class="mehr" href="#erleben">Allein hier? Mehr über DU-O ↓</a>
-</div>
+<!-- 1 · Nur der Knopf -->
+<section class="screen an" id="s-knopf">
+  <div class="knopfwelt"><div class="stapel">
+    <div class="fassung" id="fassung"><button class="knopf" id="knopf" aria-label="Knopf 1"></button></div>
+    <div><div class="zeile1" id="z1">Drück mich.</div><div class="zeile2" id="z2">Gleichzeitig mit Knopf 2.</div>
+      <div class="partner"><i id="ich" title="Knopf 1"></i><i id="du" title="Knopf 2"></i></div></div>
+  </div></div>
+  <div class="marke"><img src="../img/logo.svg" alt="DU-O" class="logo"></div>
+</section>
 
-<div class="offen-kopf">
-  <h2>Offen.<br>Zu zweit.</h2>
-  <p><b class="m">Deine Hälfte ist dein Sitz.</b> Die andere hat dein Gegenüber. Schau dir an, wie deine Hälfte gebaut ist:</p>
-</div>
-
-<section class="erleben" id="erleben">
-  <div class="segment" id="tabs"><button data-t="haelfte" class="an">Aufbau</button><button data-t="film">Film</button><button data-t="infos">Infos</button></div>
-
-  <div class="tab an" id="tab-haelfte">
-    <div class="explo" id="explo">
-      <img src="../img/ex0.jpg" alt=""><img src="../img/ex1.jpg" alt=""><img src="../img/ex2.jpg" alt="Explosionsansicht einer Hälfte">
-      <div class="labels">
-        <span style="left:20.3%;top:45.7%">Kissen</span>
-        <span style="left:32.7%;top:48.2%" class="u">Deckel · Birke</span>
-        <span style="left:50.4%;top:39.3%">Schale · Alu 1,5 mm</span>
-        <span style="left:38.2%;top:62.9%" class="u">Verschluss</span>
-        <span style="left:67.2%;top:55.3%">Lagerdeckel</span>
-        <span style="left:72.4%;top:56.3%" class="u">Kugellager</span>
-      </div>
-    </div>
-    <input type="range" class="regler" id="exploRegler" min="0" max="100" value="0">
-    <div class="skala"><span>zusammen</span><span>zerlegt</span></div>
-    <p class="text">Eine Hälfte besteht aus wenigen Teilen: Alu-Schale mit umgebogenem Rand, EPP-Kern, Deckel aus Birke, Kissen, Drehverschluss und Kugellager im Pol. Alles lose gesteckt oder geschraubt – sortenrein trennbar.</p>
-  </div>
-
-  <div class="tab" id="tab-film">
-    <div class="scrub" id="scrub"><img alt="DU-O Film"><div class="hinweis">← Mit dem Finger wischen →</div></div>
-    <input type="range" class="regler" id="scrubRegler" min="0" max="84" value="0">
-    <p class="text">Der Film in deinem Tempo: rollen, drehen, beide Knöpfe drücken, öffnen, zwei Sitze.</p>
-  </div>
-
-  <div class="tab" id="tab-infos">
-    <dl class="daten">
-      <div><dt>Durchmesser</dt><dd>600 mm</dd></div>
-      <div><dt>Gewicht</dt><dd>ca. 13 kg</dd></div>
-      <div><dt>Schale</dt><dd>Aluminium 1,5 mm, gedrückt</dd></div>
-      <div><dt>Kern</dt><dd>EPP 45 g/l, recycelbar</dd></div>
-      <div><dt>Deckel</dt><dd>Birke-Multiplex 6 mm</dd></div>
-      <div><dt>Lager</dt><dd>2 × Kugellager pro Pol</dd></div>
-      <div><dt>Fuß</dt><dd>Ring Ø 150 am Pol</dd></div>
-      <div><dt>Verschluss</dt><dd>2 Drehverschlüsse, PA12</dd></div>
-    </dl>
-    <p class="text"><b class="m">Zusammenhalt.</b> Öffnen geht nur, wenn zwei gleichzeitig drücken. <b class="m">Teilen.</b> Aus einer Kugel werden zwei Sitze – jeder hat seine Hälfte.</p>
-    <a class="pille rand" href="../">Ganze Projektseite →</a>
+<!-- 2 · Menü -->
+<section class="screen" id="s-menu">
+  <div class="kopf"><img src="../img/logo.svg" alt="DU-O" class="logo"></div>
+  <div class="gross">Offen.<br>Zu zweit.</div>
+  <div class="zeile2" style="text-align:left">Was ihr hier wählt, seht ihr beide – und das iPad.</div>
+  <div class="liste">
+    <button data-v="aufbau"><span>Aufbau<small>Zerlegt die Kugel</small></span></button>
+    <button data-v="film"><span>Film<small>Spult mit dem Finger</small></span></button>
+    <button data-v="infos"><span>Infos<small>Maße und Material</small></span></button>
+    <button data-v="schliessen" class="or"><span>Schließen<small>Wieder nur zu zweit</small></span></button>
   </div>
 </section>
 
+<!-- 3 · Aufbau -->
+<section class="screen" id="s-aufbau">
+  <div class="kopf"><button class="zurueck" data-v="menu">←</button><h2>Aufbau</h2></div>
+  <div class="buehne">
+    <div class="bildstapel" id="exBild"><img src="../img/ex0.jpg" alt=""><img src="../img/ex1.jpg" alt=""><img src="../img/ex2.jpg" alt=""></div>
+    <input type="range" class="regler" id="exRegler" min="0" max="1000" value="0">
+    <div class="skala"><span>zusammen</span><span>zerlegt</span></div>
+    <div class="tipp">Schieb – die Kugel auf dem iPad zerlegt sich mit.</div>
+  </div>
+</section>
+
+<!-- 4 · Film -->
+<section class="screen" id="s-film">
+  <div class="kopf"><button class="zurueck" data-v="menu">←</button><h2>Film</h2></div>
+  <div class="buehne">
+    <div class="wisch" id="wisch"><img id="wischBild" alt=""><span>← wischen →</span></div>
+    <input type="range" class="regler" id="filmRegler" min="0" max="1000" value="0">
+    <div class="tipp">Ihr spult gemeinsam – das iPad zeigt mit.</div>
+  </div>
+</section>
+
+<!-- 5 · Infos -->
+<section class="screen" id="s-infos">
+  <div class="kopf"><button class="zurueck" data-v="menu">←</button><h2>Infos</h2></div>
+  <dl class="daten">
+    <div><dt>Durchmesser</dt><dd>600 mm</dd></div><div><dt>Gewicht</dt><dd>ca. 13 kg</dd></div>
+    <div><dt>Schale</dt><dd>Aluminium 1,5 mm</dd></div><div><dt>Kern</dt><dd>EPP 45 g/l</dd></div>
+    <div><dt>Deckel</dt><dd>Birke 6 mm</dd></div><div><dt>Fuß</dt><dd>Ring Ø 150</dd></div>
+    <div><dt>Lager</dt><dd>2 × Kugellager / Pol</dd></div><div><dt>Verschluss</dt><dd>2 × Dreh, PA12</dd></div>
+  </dl>
+  <p class="infotext"><b class="m">Zusammenhalt.</b> Öffnen geht nur, wenn zwei gleichzeitig drücken.<br><b class="m">Teilen.</b> Aus einer Kugel werden zwei Sitze – jeder hat seine Hälfte.</p>
+  <p class="infotext"><a href="../">Ganze Projektseite →</a></p>
+</section>
+
+<!-- 6 · Schließen -->
+<section class="screen" id="s-schliessen">
+  <div class="kopf"><button class="zurueck" data-v="menu">←</button><h2>Schließen</h2></div>
+  <div class="knopfwelt"><div class="stapel">
+    <div class="fassung" id="fassung2"><button class="knopf" id="knopf2" aria-label="Schließen"></button></div>
+    <div><div class="zeile1" id="z1b">Gemeinsam schließen.</div><div class="zeile2" id="z2b">Beide gleichzeitig drücken.</div>
+      <div class="partner"><i id="ich2"></i><i id="du2"></i></div></div>
+  </div></div>
+</section>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="../net.js"></script>
-<script src="../scrub.js"></script>
-<script>window.KNOPF = 1; DUO_erleben('../');</script>
+<script>window.KNOPF = 1;</script>
 <script src="../knopf.js"></script>
 </body>
 </html>
