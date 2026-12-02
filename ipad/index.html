@@ -42,6 +42,24 @@
   .pillen span { font: 500 1.9vh var(--schrift); background: rgba(255,255,255,.9); padding: .9vh 1.8vh; border-radius: 99px; transition: background .2s, color .2s; }
   .pillen span.an { background: var(--or); color: #fff; }
   .z-warten .pillen, .z-schliessen .pillen { opacity: 1; }
+  .z-warten .pillen { opacity: 0; }
+  .kopfzeile { position: fixed; top: 5vh; left: 0; right: 0; text-align: center; opacity: 0; transform: translateY(-1.5vh); transition: opacity .6s, transform .6s; pointer-events: none; }
+  .kopfzeile b { display: block; font-size: 6.4vh; font-weight: 500; letter-spacing: -.035em; line-height: 1; }
+  .kopfzeile span { display: block; font-size: 2.4vh; color: var(--grau); margin-top: 1.4vh; }
+  .z-warten .kopfzeile { opacity: 1; transform: none; }
+  .seite { position: fixed; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 1.4vh; opacity: 0; transition: opacity .6s; pointer-events: none; width: 18vw; text-align: center; }
+  .seite.links { left: 2.5vw; } .seite.rechts { right: 2.5vw; }
+  .z-warten .seite { opacity: 1; }
+  .seite .pfeil { width: 11vh; height: 11vh; border-radius: 50%; background: var(--or); color: #fff; display: grid; place-items: center; font: 500 6.5vh/1 var(--schrift); box-shadow: 0 1vh 3vh rgba(233,85,31,.35); }
+  .seite.links .pfeil { animation: links 1.4s ease-in-out infinite; } .seite.rechts .pfeil { animation: rechts 1.4s ease-in-out infinite; }
+  @keyframes links { 50% { transform: translateX(-1.8vh); } } @keyframes rechts { 50% { transform: translateX(1.8vh); } }
+  .seite svg { width: 6.5vh; height: auto; }
+  .seite b { font-size: 3vh; font-weight: 500; letter-spacing: -.01em; }
+  .seite .st { font-size: 1.9vh; color: var(--grau); background: rgba(255,255,255,.85); padding: .7vh 1.5vh; border-radius: 99px; transition: background .2s, color .2s; }
+  .seite.da .st { color: #1f7a3a; }
+  .seite.halt .st { background: var(--or); color: #fff; }
+  .seite.da .pfeil, .seite.halt .pfeil { animation: none; }
+  .seite.halt .pfeil { transform: scale(1.12); }
   .netz { position: fixed; bottom: 1.6vh; right: 1.6vh; width: .9vh; height: .9vh; border-radius: 50%; background: #bbb; opacity: .5; }
   .netz.ok { background: #3a3; }
   .start { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); z-index: 9; cursor: pointer; }
@@ -60,6 +78,9 @@
 <div class="ring" id="r1"><span class="nr">Knopf 1</span></div>
 <div class="ring" id="r2"><span class="nr">Knopf 2</span></div>
 <div class="tipp" id="t1"></div><div class="tipp" id="t2"></div>
+<div class="kopfzeile"><b>Zwei Handys. Zwei Knöpfe.</b><span>Scannt links und rechts die QR-Codes – und drückt gleichzeitig.</span></div>
+<div class="seite links" id="s1"><div class="pfeil">←</div><svg viewBox="0 0 40 70"><rect x="2" y="2" width="36" height="66" rx="7" fill="#fff" stroke="#141414" stroke-width="3"/><g fill="#141414"><rect x="10" y="16" width="8" height="8"/><rect x="22" y="16" width="8" height="8"/><rect x="10" y="28" width="8" height="8"/><rect x="24" y="30" width="4" height="4"/><rect x="20" y="26" width="3" height="3"/></g><rect x="15" y="57" width="10" height="3" rx="1.5" fill="#141414"/></svg><b>Knopf 1</b><span class="st" id="st1">QR-Code links scannen</span></div>
+<div class="seite rechts" id="s2"><div class="pfeil">→</div><svg viewBox="0 0 40 70"><rect x="2" y="2" width="36" height="66" rx="7" fill="#fff" stroke="#141414" stroke-width="3"/><g fill="#141414"><rect x="10" y="16" width="8" height="8"/><rect x="22" y="16" width="8" height="8"/><rect x="10" y="28" width="8" height="8"/><rect x="24" y="30" width="4" height="4"/><rect x="20" y="26" width="3" height="3"/></g><rect x="15" y="57" width="10" height="3" rx="1.5" fill="#141414"/></svg><b>Knopf 2</b><span class="st" id="st2">QR-Code rechts scannen</span></div>
 <div class="titel" id="titel"></div>
 <div class="pillen"><span id="p1">Knopf 1</span><span id="p2">Knopf 2</span></div>
 <div class="hinweis" id="hinweis"><b id="h1"></b><span id="h2"></span></div>
@@ -76,7 +97,7 @@
   var KNOPF = { 1: [0.4537, 0.6682], 2: [0.5023, 0.3646] };
   var WARTEN_MAX = 45000, MENUE_MAX = 75000;
   var modus = 'interaktiv', z = 'start', wartetSeit = 0, aktiv = 0;
-  var knopf = { 1: { handy: 0, touch: false }, 2: { handy: 0, touch: false } };
+  var knopf = { 1: { handy: 0, touch: false, da: 0 }, 2: { handy: 0, touch: false, da: 0 } };
   var gemeldet = null, filmBilder = [];
   for (var i = 1; i <= FILM_N; i++) { var b = new Image(); b.src = '../film/f_' + String(i).padStart(3, '0') + '.jpg'; filmBilder.push(b); }
   window.DUO_ZUSTAND = function () { return z; };
@@ -139,13 +160,18 @@
   setInterval(function () {
     if (z === 'start') return;
     var h1 = haelt(1), h2 = haelt(2);
-    [1, 2].forEach(function (k) { var h = k === 1 ? h1 : h2; $('r' + k).classList.toggle('halt', h); $('p' + k).classList.toggle('an', h); });
+    [1, 2].forEach(function (k) {
+      var h = k === 1 ? h1 : h2, da = Date.now() - knopf[k].da < 6000;
+      $('r' + k).classList.toggle('halt', h); $('p' + k).classList.toggle('an', h);
+      $('s' + k).classList.toggle('halt', h); $('s' + k).classList.toggle('da', da && !h);
+      $('st' + k).textContent = h ? 'drückt' : (da ? '✓ verbunden – drücken' : 'QR-Code ' + (k === 1 ? 'links' : 'rechts') + ' scannen');
+    });
     var ms = (h1 ? '1' : '') + (h2 ? '2' : '');
     if (ms !== gemeldet) { gemeldet = ms; DUO.senden('knoepfe', { k1: h1, k2: h2 }); }
     if (z === 'warten') {
       if (h1 && h2) return oeffnen();
       if (h1 || h2) hinweis('Knopf ' + (h1 ? 1 : 2) + ' drückt.', 'Jetzt Knopf ' + (h1 ? 2 : 1) + ' – gleichzeitig!');
-      else hinweis('Scannt die beiden Knöpfe.', 'Drückt gleichzeitig – oder tippt hier direkt auf die Knöpfe.');
+      else hinweis('');
       if (Date.now() - wartetSeit > WARTEN_MAX) vonVorn();
     }
     if (z === 'schliessen' && h1 && h2) return zumachen();
@@ -164,7 +190,8 @@
 
   DUO.start(function (thema, m) {
     var k = Number(m.k);
-    if (thema === 'halten' && (k === 1 || k === 2)) knopf[k].handy = Date.now();
+    if (thema === 'halten' && (k === 1 || k === 2)) { knopf[k].handy = Date.now(); knopf[k].da = Date.now(); }
+    if (thema === 'da' && (k === 1 || k === 2)) knopf[k].da = Date.now();
     if (thema === 'los' && (k === 1 || k === 2)) knopf[k].handy = 0;
     if (thema === 'wahl' && m.v && ['menu', 'aufbau', 'film', 'infos', 'schliessen'].indexOf(z) >= 0) zeigeAnsicht(m.v);
     if (thema === 'regler' && m.typ) {
