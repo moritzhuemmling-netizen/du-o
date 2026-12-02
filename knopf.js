@@ -4,7 +4,7 @@
   var K = window.KNOPF, ANDERER = K === 1 ? 2 : 1;
   var $ = function (i) { return document.getElementById(i); };
   var ansicht = 'knopf', haelt = false, takt = null, seit = 0, andererHaelt = false, geoeffnet = false;
-  var FILM_N = 85, filmBilder = [];
+  var FILM_N = 87, filmBilder = [];
   for (var i = 1; i <= FILM_N; i++) { var b = new Image(); b.src = '../film/f_' + String(i).padStart(3, '0') + '.jpg'; filmBilder.push(b); }
 
   function zeige(v) {
