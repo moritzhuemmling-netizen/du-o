@@ -93,7 +93,7 @@
 (function () {
   var $ = function (i) { return document.getElementById(i); };
   var V = $('film');
-  var PAUSE = 4.24, ABSPANN = 1.7, FILM_N = 87;
+  var PAUSE = 4.24, ABSPANN = 2.82, FILM_N = 87;
   var KNOPF = { 1: [0.4537, 0.6682], 2: [0.5023, 0.3646] };
   var WARTEN_MAX = 45000, MENUE_MAX = 75000;
   var modus = 'interaktiv', z = 'start', wartetSeit = 0, aktiv = 0;
@@ -123,6 +123,18 @@
   }
   addEventListener('resize', lageRinge); V.addEventListener('loadedmetadata', lageRinge);
 
+  // ---------- Regler-Glättung: Werte vom Handy kommen in Sprüngen, das iPad gleitet weich hinterher
+  var ziel = { aufbau: 0, film: 0 }, ist = { aufbau: 0, film: 0 }, gezeigt = { aufbau: -1, film: -1 };
+  function zeigeAufbau(v) { var l = document.querySelectorAll('#v-aufbau img'); l[1].style.opacity = Math.min(1, v * 2); l[2].style.opacity = Math.max(0, v * 2 - 1); }
+  function zeigeFilm(v) { var i = Math.round(v * (FILM_N - 1)); if (i !== gezeigt.film) { gezeigt.film = i; $('filmBild').src = filmBilder[i].src; } }
+  (function schleife() {
+    ['aufbau', 'film'].forEach(function (t) {
+      var d = ziel[t] - ist[t]; if (Math.abs(d) < 0.0005) return;
+      ist[t] += d * 0.22; if (t === 'aufbau') zeigeAufbau(ist[t]); else zeigeFilm(ist[t]);
+    });
+    requestAnimationFrame(schleife);
+  })();
+
   // ---------- Ablauf
   function vonVorn() { ebene(null); titel(''); hinweis(''); V.currentTime = 0; spiel(); setze('intro'); ansicht('knopf'); }
   function warten() { V.pause(); V.currentTime = PAUSE; ebene(null); titel(''); setze('warten'); wartetSeit = Date.now(); ansicht('knopf'); }
@@ -147,7 +159,7 @@
     var t = setInterval(function () {
       n++; var e = n / schritte, e2 = e * e * (3 - 2 * e);
       $('filmBild').src = filmBilder[Math.round(von + (bis - von) * e2)].src;
-      if (n >= schritte) { clearInterval(t); warten(); }
+      if (n >= schritte) { clearInterval(t); abspann(); }
     }, 40);
   }
 
@@ -155,7 +167,8 @@
     if (z === 'intro' && modus === 'interaktiv' && V.currentTime >= PAUSE) warten();
     if (z === 'oeffnen' && modus === 'interaktiv' && V.currentTime >= menueT()) menue();
   });
-  V.addEventListener('ended', function () { if (modus === 'auto' || z === 'intro' || z === 'oeffnen') setTimeout(vonVorn, 1500); });
+  function abspann() { ebene(null); V.currentTime = Math.max(0, (V.duration || 15) - ABSPANN); V.muted = false; spiel(); setze('abspann'); }
+  V.addEventListener('ended', function () { if (z === 'abspann') return warten(); if (modus === 'auto' || z === 'intro' || z === 'oeffnen') setTimeout(vonVorn, 1500); });
 
   setInterval(function () {
     if (z === 'start') return;
@@ -196,8 +209,7 @@
     if (thema === 'wahl' && m.v && ['menu', 'aufbau', 'film', 'infos', 'schliessen'].indexOf(z) >= 0) zeigeAnsicht(m.v);
     if (thema === 'regler' && m.typ) {
       aktiv = Date.now();
-      if (m.typ === 'aufbau') { var l = document.querySelectorAll('#v-aufbau img'); l[1].style.opacity = Math.min(1, m.v * 2); l[2].style.opacity = Math.max(0, m.v * 2 - 1); }
-      if (m.typ === 'film') $('filmBild').src = filmBilder[Math.round(m.v * (FILM_N - 1))].src;
+      ziel[m.typ] = Math.max(0, Math.min(1, +m.v));
       DUO.senden('regler_ist', { k: k, typ: m.typ, v: m.v });
     }
     if (thema === 'modus' && m.m) { modus = m.m; if (modus === 'auto' && ['warten', 'menu', 'aufbau', 'film', 'infos', 'schliessen'].indexOf(z) >= 0) vonVorn(); melde(); }
@@ -210,7 +222,7 @@
   }, function (n) { $('netz').classList.toggle('ok', n > 0); if (n > 0 && z !== 'start') melde(); });
 
   function starten() {
-    $('start').style.display = 'none'; lageRinge(); vonVorn();
+    $('start').style.display = 'none'; V.muted = false; V.volume = 1; lageRinge(); vonVorn();
     if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {});
   }
   $('start').addEventListener('click', starten);
