@@ -31,6 +31,12 @@
   .exlabels span { position: absolute; transform: translate(-50%, -260%); font: 500 1.9vh var(--schrift); background: rgba(255,255,255,.92); padding: .6vh 1.3vh; border-radius: 99px; white-space: nowrap; }
   .exlabels span.u { transform: translate(-50%, 160%); }
   #v-film img { width: 100%; height: 100%; object-fit: cover; }
+  .infos { width: 86vw; }
+  .infos h3 { font-size: 7vh; font-weight: 500; letter-spacing: -.035em; line-height: 1; margin-bottom: 3.5vh; }
+  .infos h3 span { font-size: 2.6vh; color: var(--grau); font-weight: 400; letter-spacing: 0; margin-left: 1.5vw; }
+  .infos table { width: 100%; border-collapse: collapse; }
+  .infos th { text-align: left; font-weight: 400; color: var(--grau); font-size: 2vh; padding: 1.8vh 1.5vw 1.8vh 0; border-top: 1px solid #d9d9d7; width: 12%; vertical-align: top; }
+  .infos td { font-size: 2.7vh; font-weight: 500; padding: 1.6vh 3vw 1.6vh 0; border-top: 1px solid #d9d9d7; vertical-align: top; }
   #v-infos .raster { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.2vh 4vw; width: 84vw; }
   #v-infos dt { font-size: 2vh; color: var(--grau); } #v-infos dd { font-size: 4.6vh; font-weight: 500; letter-spacing: -.02em; margin-top: .6vh; }
   #v-infos h3 { grid-column: 1 / -1; font-size: 7vh; font-weight: 500; letter-spacing: -.035em; line-height: 1; margin-bottom: 2vh; }
@@ -72,11 +78,16 @@
 <video id="film" src="../video/film.mp4" muted playsinline preload="auto"></video>
 <div class="ebene" id="v-aufbau"><div class="stapel"><img id="exImg" alt=""><div class="exlabels" id="exLabels"></div></div></div>
 <div class="ebene" id="v-film"><img id="filmBild" alt=""></div>
-<div class="ebene" id="v-infos"><dl class="raster">
-  <h3>DU-O</h3>
-  <div><dt>Durchmesser</dt><dd>600 mm</dd></div><div><dt>Gewicht</dt><dd>ca. 13 kg</dd></div><div><dt>Schale</dt><dd>Alu 1,5 mm</dd></div><div><dt>Kern</dt><dd>EPP 45 g/l</dd></div>
-  <div><dt>Deckel</dt><dd>Birke 6 mm</dd></div><div><dt>Fuß</dt><dd>Ring Ø 150</dd></div><div><dt>Lager</dt><dd>2 × pro Pol</dd></div><div><dt>Verschluss</dt><dd>2 × Dreh</dd></div>
-</dl></div>
+<div class="ebene" id="v-infos"><div class="infos">
+  <h3>DU-O <span>Handkarren für zwei</span></h3>
+  <table>
+    <tr><th>Öffnen</th><td>nur zu zweit – zwei Knöpfe gleichzeitig</td><th>Durchmesser</th><td>600 mm</td></tr>
+    <tr><th>Schale</th><td>Alu EN AW-5754, 1,5 mm, gedrückt</td><th>Gewicht</th><td>ca. 13 kg</td></tr>
+    <tr><th>Kern</th><td>EPP 45 g/l, recycelbar</td><th>Sitzhöhe</th><td>ca. 35 cm</td></tr>
+    <tr><th>Deckel</th><td>Birke-Multiplex 6 mm</td><th>Belastung</th><td>3 kN</td></tr>
+    <tr><th>Verschluss</th><td>2 × Dreh, PA12, Knopf Ø 20</td><th>Fuß</th><td>Ring Ø 150</td></tr>
+    <tr><th>Rollen</th><td>auf dem Äquator, Lager 608 im Pol</td><th>Trennbar</th><td>sortenrein</td></tr>
+  </table></div></div>
 <div class="ring" id="r1"><span class="nr">Knopf 1</span></div>
 <div class="ring" id="r2"><span class="nr">Knopf 2</span></div>
 <div class="tipp" id="t1"></div><div class="tipp" id="t2"></div>
@@ -145,6 +156,12 @@
     requestAnimationFrame(schleife);
   })();
 
+  var exLauf = null;
+  function aufbauAnimation() {
+    cancelAnimationFrame(exLauf); zeigeAufbau(0); var t0 = performance.now(), D = 2600;
+    (function schritt(t) { var u = Math.min(1, (t - t0) / D); zeigeAufbau(u * u * (3 - 2 * u)); if (u < 1) exLauf = requestAnimationFrame(schritt); })(t0);
+  }
+
   // ---------- Ablauf
   function vonVorn() { ebene(null); titel(''); hinweis(''); V.currentTime = 0; spiel(); setze('intro'); ansicht('knopf'); }
   function warten() { V.pause(); V.currentTime = PAUSE; ebene(null); titel(''); setze('warten'); wartetSeit = Date.now(); ansicht('knopf'); }
@@ -156,8 +173,8 @@
   function zeigeAnsicht(v) {
     aktiv = Date.now();
     if (v === 'menu') return menue();
-    if (v === 'aufbau') { setze('aufbau'); ebene('aufbau'); titel('Aufbau'); hinweis('Schiebt am Handy', 'die Kugel zerlegt sich mit'); }
-    if (v === 'film') { setze('film'); $('filmBild').src = filmBilder[idx(V.currentTime)].src; ebene('film'); titel('Film'); hinweis('Wischt am Handy', 'ihr spult gemeinsam'); }
+    if (v === 'aufbau') { setze('aufbau'); ebene('aufbau'); titel('Aufbau'); hinweis(''); aufbauAnimation(); }
+    if (v === 'film') { setze('film'); ebene(null); titel(''); hinweis(''); V.currentTime = 0; spiel(); }
     if (v === 'infos') { setze('infos'); ebene('infos'); titel(''); hinweis(''); }
     if (v === 'schliessen') { setze('schliessen'); ebene(null); V.currentTime = menueT(); titel(''); hinweis('Gemeinsam schließen.', 'Beide gleichzeitig drücken'); }
     ansicht(v);
@@ -176,6 +193,7 @@
   V.addEventListener('timeupdate', function () {
     if (z === 'intro' && modus === 'interaktiv' && V.currentTime >= PAUSE) warten();
     if (z === 'oeffnen' && modus === 'interaktiv' && V.currentTime >= menueT()) menue();
+    if (z === 'film' && V.currentTime >= menueT()) { V.pause(); hinweis('↺ Nochmal am Handy', ''); }
   });
   function abspann() { ebene(null); V.currentTime = Math.max(0, (V.duration || 15) - ABSPANN); V.muted = false; spiel(); setze('abspann'); }
   V.addEventListener('ended', function () { if (z === 'abspann') return warten(); if (modus === 'auto' || z === 'intro' || z === 'oeffnen') setTimeout(vonVorn, 1500); });

@@ -63,6 +63,17 @@
   .daten div { background: #fff; padding: 14px 16px; } .daten dt { font-size: 12px; color: var(--grau); } .daten dd { font-size: 15px; font-weight: 500; margin-top: 3px; }
   .infotext { font-size: 16px; line-height: 1.45; margin-top: 18px; }
   #s-infos { overflow: auto; }
+  .teile { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .teile li { font-size: 13px; background: #f3f3f2; padding: 6px 10px; border-radius: 99px; opacity: 0; transform: translateY(4px); transition: opacity .3s, transform .3s; }
+  .teile.an li { opacity: 1; transform: none; }
+  .teile.an li:nth-child(2) { transition-delay: .05s } .teile.an li:nth-child(3) { transition-delay: .1s } .teile.an li:nth-child(4) { transition-delay: .15s }
+  .teile.an li:nth-child(5) { transition-delay: .2s } .teile.an li:nth-child(6) { transition-delay: .25s } .teile.an li:nth-child(7) { transition-delay: .3s } .teile.an li:nth-child(8) { transition-delay: .35s }
+  .nochmal { margin: 22px auto 0; display: block; border: 0; background: #f1f1f0; border-radius: 99px; padding: 13px 22px; font: 500 15px var(--schrift); cursor: pointer; }
+  .wisch video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tabelle { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 15px; }
+  .tabelle th { text-align: left; font-weight: 400; color: var(--grau); padding: 11px 12px 11px 0; vertical-align: top; width: 34%; border-bottom: 1px solid #eee; }
+  .tabelle td { font-weight: 500; padding: 11px 0; border-bottom: 1px solid #eee; line-height: 1.35; }
+
 </style>
 </head>
 <body>
@@ -84,9 +95,9 @@
   <div class="gross">Offen.<br>Zu zweit.</div>
   <div class="zeile2" style="text-align:left">Was ihr hier wählt, seht ihr beide – und das iPad.</div>
   <div class="liste">
-    <button data-v="aufbau"><span>Aufbau<small>Zerlegt die Kugel</small></span></button>
-    <button data-v="film"><span>Film<small>Spult mit dem Finger</small></span></button>
-    <button data-v="infos"><span>Infos<small>Maße und Material</small></span></button>
+    <button data-v="aufbau"><span>Aufbau<small>Die Kugel zerlegt sich</small></span></button>
+    <button data-v="film"><span>Film<small>Von vorn abspielen</small></span></button>
+    <button data-v="infos"><span>Infos<small>Alle Fakten</small></span></button>
     <button data-v="schliessen" class="or"><span>Schließen<small>Wieder nur zu zweit</small></span></button>
   </div>
 </section>
@@ -96,9 +107,10 @@
   <div class="kopf"><button class="zurueck" data-v="menu">←</button><h2>Aufbau</h2></div>
   <div class="buehne">
     <div class="bildstapel" id="exBild"><img id="exImg" alt="Explosionsansicht einer Hälfte"></div>
-    <input type="range" class="regler" id="exRegler" min="0" max="1000" value="0">
-    <div class="skala"><span>zusammen</span><span>zerlegt</span></div>
-    <div class="tipp">Schieb – die Kugel auf dem iPad zerlegt sich mit.</div>
+    <ol class="teile" id="teile">
+      <li>Kissen</li><li>Deckel · Birke 6 mm</li><li>EPP-Kern · 45 g/l</li><li>Verschluss · PA12</li><li>Schale · Alu 1,5 mm</li><li>Fußring Ø 150</li><li>Lager · 2 × 608</li><li>Griff · steckbar</li>
+    </ol>
+    <button class="nochmal" data-v="aufbau" data-neu="1">↺ Nochmal</button>
   </div>
 </section>
 
@@ -106,22 +118,31 @@
 <section class="screen" id="s-film">
   <div class="kopf"><button class="zurueck" data-v="menu">←</button><h2>Film</h2></div>
   <div class="buehne">
-    <div class="wisch" id="wisch"><img id="wischBild" alt=""><span>← wischen →</span></div>
-    <input type="range" class="regler" id="filmRegler" min="0" max="1000" value="0">
-    <div class="tipp">Ihr spult gemeinsam – das iPad zeigt mit.</div>
+    <div class="wisch"><video id="handyFilm" src="../video/film.mp4" muted playsinline preload="auto"></video></div>
+    <div class="tipp">Läuft gleichzeitig groß auf dem iPad.</div>
+    <button class="nochmal" data-v="film" data-neu="1">↺ Nochmal</button>
   </div>
 </section>
 
 <!-- 5 · Infos -->
 <section class="screen" id="s-infos">
   <div class="kopf"><button class="zurueck" data-v="menu">←</button><h2>Infos</h2></div>
-  <dl class="daten">
-    <div><dt>Durchmesser</dt><dd>600 mm</dd></div><div><dt>Gewicht</dt><dd>ca. 13 kg</dd></div>
-    <div><dt>Schale</dt><dd>Aluminium 1,5 mm</dd></div><div><dt>Kern</dt><dd>EPP 45 g/l</dd></div>
-    <div><dt>Deckel</dt><dd>Birke 6 mm</dd></div><div><dt>Fuß</dt><dd>Ring Ø 150</dd></div>
-    <div><dt>Lager</dt><dd>2 × Kugellager / Pol</dd></div><div><dt>Verschluss</dt><dd>2 × Dreh, PA12</dd></div>
-  </dl>
-  <p class="infotext"><b class="m">Zusammenhalt.</b> Öffnen geht nur, wenn zwei gleichzeitig drücken.<br><b class="m">Teilen.</b> Aus einer Kugel werden zwei Sitze – jeder hat seine Hälfte.</p>
+  <table class="tabelle">
+    <tr><th>Idee</th><td>Handkarren für zwei: rollt als Kugel, wird zu zwei Sitzen</td></tr>
+    <tr><th>Öffnen</th><td>nur zu zweit – zwei Knöpfe gleichzeitig drücken und drehen</td></tr>
+    <tr><th>Durchmesser</th><td>600 mm</td></tr>
+    <tr><th>Sitzhöhe</th><td>ca. 35 cm mit Kissen</td></tr>
+    <tr><th>Gewicht</th><td>ca. 13 kg</td></tr>
+    <tr><th>Schale</th><td>Aluminium EN AW-5754, 1,5 mm, gedrückt, Rand nach innen umgebogen</td></tr>
+    <tr><th>Kern</th><td>EPP 45 g/l – trägt die Sitzplatte, schützt vor Dellen, recycelbar</td></tr>
+    <tr><th>Deckel</th><td>Birke-Multiplex 6 mm, darunter das Kissen</td></tr>
+    <tr><th>Verschluss</th><td>2 Drehverschlüsse, Gehäuse PA12, Knopf Ø 20 mm</td></tr>
+    <tr><th>Rollen</th><td>auf dem Äquator, Griffe in Kugellagern 608 in den Polen</td></tr>
+    <tr><th>Fuß</th><td>Ring Ø 150 – Standfläche beim Sitzen</td></tr>
+    <tr><th>Belastung</th><td>ausgelegt auf 3 kN (100 kg plus Draufplumpsen)</td></tr>
+    <tr><th>Trennbar</th><td>alles gesteckt oder geschraubt, sortenrein</td></tr>
+  </table>
+  <p class="infotext"><b class="m">Zusammenhalt.</b> Öffnen geht nur zu zweit. <b class="m">Teilen.</b> Jeder hat seine Hälfte.</p>
   <p class="infotext"><a href="../">Ganze Projektseite →</a></p>
 </section>
 

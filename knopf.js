@@ -4,8 +4,6 @@
   var K = window.KNOPF, ANDERER = K === 1 ? 2 : 1;
   var $ = function (i) { return document.getElementById(i); };
   var ansicht = 'knopf', haelt = false, takt = null, seit = 0, andererHaelt = false, geoeffnet = false;
-  var FILM_N = 87, filmBilder = [];
-  for (var i = 1; i <= FILM_N; i++) { var b = new Image(); b.src = '../film/f_' + String(i).padStart(3, '0') + '.jpg'; filmBilder.push(b); }
 
   function zeige(v) {
     if (v === ansicht) return; ansicht = v;
@@ -48,27 +46,24 @@
 
   // ---------- Menü und Zurück
   document.querySelectorAll('[data-v]').forEach(function (b) {
-    b.addEventListener('click', function () { DUO.senden('wahl', { k: K, v: b.dataset.v }); zeige(b.dataset.v); });
+    b.addEventListener('click', function () { DUO.senden('wahl', { k: K, v: b.dataset.v, neu: !!b.dataset.neu }); zeige(b.dataset.v); });
   });
 
-  // ---------- Regler (Aufbau, Film) – lokal anzeigen, ans iPad senden (gedrosselt)
-  var letzt = 0, ausstehend = null;
-  function sende(typ, v) {
-    ausstehend = { typ: typ, v: v };
-    if (Date.now() - letzt > 60) { DUO.senden('regler', { k: K, typ: typ, v: v }); letzt = Date.now(); ausstehend = null; }
-  }
-  setInterval(function () { if (ausstehend) { DUO.senden('regler', { k: K, typ: ausstehend.typ, v: ausstehend.v }); letzt = Date.now(); ausstehend = null; } }, 80);
-  var EX_N = 48, exBilder = [];
+  // ---------- Aufbau-Animation (Bildfolge 0 → zerlegt) und Film von vorn – gestartet vom iPad, synchron auf beiden Handys
+  var EX_N = 48, exBilder = [], exLauf = null;
   for (var j = 1; j <= EX_N; j++) { var e = new Image(); e.src = '../img/explo/e_' + String(j).padStart(2, '0') + '.jpg'; exBilder.push(e); }
   function exSetze(v) { $('exImg').src = exBilder[Math.round(v * (EX_N - 1))].src; }
-  function filmSetze(v) { $('wischBild').src = filmBilder[Math.round(v * (FILM_N - 1))].src; }
-  $('exRegler').addEventListener('input', function () { var v = this.value / 1000; exSetze(v); sende('aufbau', v); });
-  $('filmRegler').addEventListener('input', function () { var v = this.value / 1000; filmSetze(v); sende('film', v); });
-  var w = $('wisch'), wx = null, wv = 0;
-  w.addEventListener('pointerdown', function (e) { wx = e.clientX; wv = $('filmRegler').value / 1000; try { w.setPointerCapture(e.pointerId); } catch (x) {} });
-  w.addEventListener('pointermove', function (e) { if (wx === null) return; var v = Math.max(0, Math.min(1, wv + (e.clientX - wx) / w.clientWidth * 0.9)); $('filmRegler').value = v * 1000; filmSetze(v); sende('film', v); });
-  ['pointerup', 'pointercancel'].forEach(function (ev) { w.addEventListener(ev, function () { wx = null; }); });
-  filmSetze(0); exSetze(0);
+  function aufbauStart() {
+    cancelAnimationFrame(exLauf); $('teile').classList.remove('an'); var t0 = performance.now(), D = 2600;
+    (function schritt(t) {
+      var u = Math.min(1, (t - t0) / D), e2 = u * u * (3 - 2 * u); exSetze(e2);
+      if (u < 1) exLauf = requestAnimationFrame(schritt); else $('teile').classList.add('an');
+    })(t0);
+  }
+  var HF = $('handyFilm');
+  function filmStart() { try { HF.currentTime = 0; } catch (x) {} var p = HF.play(); if (p && p.catch) p.catch(function () {}); }
+  HF.addEventListener('timeupdate', function () { if (HF.duration && HF.currentTime >= HF.duration - 2.82) HF.pause(); });
+  exSetze(0);
 
   // ---------- Nachrichten
   DUO.start(function (thema, m) {
@@ -79,10 +74,9 @@
       if (m.v === 'oeffnet') { geoeffnet = true; texte(); return; }
       zeige(m.v);
       if (m.v === 'knopf') { geoeffnet = false; texte(); }
-    }
-    if (thema === 'regler_ist' && Number(m.k) !== K) {
-      if (m.typ === 'aufbau') { $('exRegler').value = m.v * 1000; exSetze(m.v); }
-      if (m.typ === 'film') { $('filmRegler').value = m.v * 1000; filmSetze(m.v); }
+      if (m.v === 'aufbau' && Date.now() - (m.t || 0) < 8000) aufbauStart();
+      if (m.v === 'film' && Date.now() - (m.t || 0) < 8000) filmStart();
+      if (m.v !== 'film') HF.pause();
     }
   }, function (n) { $('netz').classList.toggle('ok', n > 0); });
   setInterval(function () { DUO.senden('da', { k: K }); }, 2000);
