@@ -102,6 +102,7 @@
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="../net.js"></script>
+<script src="../pfeil.js"></script>
 <script>
 (function () {
   var $ = function (i) { return document.getElementById(i); };
@@ -158,8 +159,9 @@
 
   var exLauf = null;
   function aufbauAnimation() {
+    if (!window._exPfeile) window._exPfeile = DUO_aufbauPfeile(document.querySelector('#v-aufbau .stapel'), '../');
     cancelAnimationFrame(exLauf); zeigeAufbau(0); var t0 = performance.now(), D = 2600;
-    (function schritt(t) { var u = Math.min(1, (t - t0) / D); zeigeAufbau(u * u * (3 - 2 * u)); if (u < 1) exLauf = requestAnimationFrame(schritt); })(t0);
+    (function schritt(t) { var u = Math.min(1, (t - t0) / D), e = u * u * (3 - 2 * u); zeigeAufbau(e); window._exPfeile.setze(e); if (u < 1) exLauf = requestAnimationFrame(schritt); })(t0);
   }
 
   // ---------- Ablauf
