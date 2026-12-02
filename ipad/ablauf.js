@@ -1,7 +1,10 @@
 /* DU-O · iPad-Ablauf
-   Zwei Videos:  V = film.mp4  (Film mit Pfeilen, stumm, 12,24 s)
-                 Z = zu.mp4    (0–3,2 s Film rückwärts · 3,2–6,0 s Logo-Abspann mit Ton)
-   Alle Sprünge laufen über eine kurze Blende; V hält bildgenau bei PAUSE (requestVideoFrameCallback).
+   Zwei Videos:  V = film.mp4  (Film mit Pfeilen + Geräuschen, 12,24 s)
+                 Z = zu.mp4    (0–3,2 s Film rückwärts + Schließgeräusche · 3,2–6,0 s Logo-Abspann mit Ton)
+   Interaktiv:   Film läuft rein, hält bei PAUSE → beide drücken → Film bis zum Ende → Abspann → Überblendung ins
+                 Menü-Ruhebild → Wahl am Handy: Kugel erscheint wieder, Aktion läuft → Menü …
+                 Schließen: offene Kugel → beide drücken → rückwärts zu + Abspann → warten.
+   Alle Sprünge laufen über Blenden; V hält bildgenau bei PAUSE (requestVideoFrameCallback).
    Jeder Übergang bekommt eine Laufnummer – alte, noch wartende Rückrufe verfallen dadurch. */
 (function () {
   var $ = function (i) { return document.getElementById(i); };
@@ -13,11 +16,11 @@
   var knopf = { 1: { handy: 0, touch: false, da: 0 }, 2: { handy: 0, touch: false, da: 0 } };
   var gemeldet = null;
   window.DUO_ZUSTAND = function () { return z; };
-  window.DUO_DEBUG = function () { return { z: z, modus: modus, v: V.currentTime, vPaused: V.paused, zu: Z.currentTime, zuPaused: Z.paused, zuSichtbar: Z.classList.contains('an'), blende: B.classList.contains('an'), lauf: lauf }; };
+  window.DUO_DEBUG = function () { return { z: z, modus: modus, v: V.currentTime, vPaused: V.paused, zu: Z.currentTime, zuPaused: Z.paused, zuSichtbar: Z.classList.contains('an'), blende: B.classList.contains('an'), ebene: (document.querySelector('.ebene.an') || {}).id || '', lauf: lauf }; };
 
   function haelt(k) { return knopf[k].touch || (Date.now() - knopf[k].handy < 900); }
   function hinweis(a, b) { $('h1').textContent = a || ''; $('h2').textContent = b || ''; $('hinweis').classList.toggle('an', !!a); }
-  function ebene(name) { ['aufbau', 'infos'].forEach(function (n) { $('v-' + n).classList.toggle('an', n === name); }); }
+  function ebene(name) { ['menu', 'aufbau', 'infos'].forEach(function (n) { $('v-' + n).classList.toggle('an', n === name); }); }
   function titel(t) { $('titel').textContent = t || ''; $('titel').classList.toggle('an', !!t); }
   function ansicht(v) { DUO.senden('ansicht', { v: v }, true); }
   function aktivesVideo() { return Z.classList.contains('an') ? Z : V; }
@@ -52,6 +55,8 @@
     }, BLENDE);
   }
   function zWeg() { Z.classList.remove('an'); Z.pause(); Z.onended = null; }
+  function bAnSofort() { B.style.transition = 'none'; B.classList.add('an'); void B.offsetWidth; B.style.transition = ''; }
+  function unterDerEbene(my, fn) { setTimeout(function () { if (my === lauf) fn(); }, 560); }   // erst wenn eine Ebene deckt
 
   // ---------- Ringe auf den Knöpfen
   function lageRinge() {
@@ -80,9 +85,8 @@
   })();
   var exLauf = null;
   function aufbauAnimation() {
-    if (!window._exPfeile) window._exPfeile = DUO_aufbauPfeile(document.querySelector('#v-aufbau .stapel'), '../');
     cancelAnimationFrame(exLauf); ist = ziel = 0; zeigeAufbau(0); var t0 = performance.now(), D = 2600;
-    (function schritt(t) { var u = Math.min(1, (t - t0) / D), e = u * u * (3 - 2 * u); ist = ziel = e; zeigeAufbau(e); window._exPfeile.setze(e); if (u < 1) exLauf = requestAnimationFrame(schritt); })(t0);
+    (function schritt(t) { var u = Math.min(1, (t - t0) / D), e = u * u * (3 - 2 * u); ist = ziel = e; zeigeAufbau(e); if (u < 1) exLauf = requestAnimationFrame(schritt); })(t0);
   }
 
   // ---------- Bildgenaues Anhalten bei PAUSE
@@ -120,33 +124,32 @@
     if (z !== 'warten' && z !== 'intro') return;
     ++lauf; B.classList.remove('an'); setze('oeffnen'); hinweis(''); ansicht('oeffnet'); spiel(V);
   }
-  function menue() {
-    ++lauf; zWeg(); B.classList.remove('an'); V.pause(); ebene(null); titel(''); setze('menu'); aktiv = Date.now(); ansicht('menu');
-    hinweis('Offen. Zu zweit.', 'Wählt auf dem Handy: Aufbau · Film · Infos · Schließen');
+  function menue() {          // Ruhebild: Ebene blendet über das, was gerade läuft; darunter wird aufgeräumt
+    var my = ++lauf; ebene('menu'); titel(''); hinweis(''); setze('menu'); aktiv = Date.now(); ansicht('menu');
+    unterDerEbene(my, function () { zWeg(); Z.currentTime = 0; B.classList.remove('an'); V.pause(); if (Math.abs(V.currentTime - ende()) > 0.05) V.currentTime = ende(); });
   }
-  function zumEnde(dann) {   // falls Film/Abspann läuft: per Blende auf das offene Schlussbild
-    var laeuft = !V.paused || Z.classList.contains('an') || Math.abs(V.currentTime - ende()) > 0.1;
-    if (!laeuft) { zWeg(); return dann(); }
-    ++lauf; V.pause(); Z.pause();
-    blende(function (fertig) { zWeg(); seekDann(V, ende(), fertig); }, dann);
-  }
+  function nachAbspannInsMenue() { menue(); }
   function zeigeAnsicht(v) {
     aktiv = Date.now();
-    if (v === 'menu') { ansicht('menu'); return zumEnde(menue); }
+    if (v === 'menu') return menue();
     if (v === 'aufbau' || v === 'infos') {
-      ++lauf; var my = lauf; V.pause(); Z.pause();
-      setze(v); ebene(v); hinweis(''); titel(v === 'aufbau' ? 'Aufbau' : '');
-      setTimeout(function () { if (my === lauf) { zWeg(); B.classList.remove('an'); V.currentTime = ende(); } }, 560);   // erst wenn die Ebene deckt
+      var my = ++lauf; setze(v); ebene(v); hinweis(''); titel(v === 'aufbau' ? 'Aufbau' : '');
+      unterDerEbene(my, function () { zWeg(); B.classList.remove('an'); V.pause(); V.currentTime = ende(); });
       if (v === 'aufbau') aufbauAnimation();
     }
-    if (v === 'film') {
-      ++lauf; setze('film'); ebene(null); titel(''); hinweis('');
+    if (v === 'film') {        // Menü → Grau → Film von vorn (mit Ton) → Abspann → Menü
+      ++lauf; setze('film'); titel(''); hinweis('');
+      if (document.querySelector('.ebene.an')) bAnSofort();
+      ebene(null);
       blende(function (fertig) { zWeg(); V.pause(); seekDann(V, 0, fertig); },
              function () { spiel(V); Z.currentTime = ZU_ABSPANN; });
     }
-    if (v === 'schliessen') {
-      setze('schliessen'); ebene(null); titel('');
-      zumEnde(function () { setze('schliessen'); hinweis('Gemeinsam schließen.', 'Beide gleichzeitig drücken'); Z.currentTime = 0; });
+    if (v === 'schliessen') {  // Ebene geht weg → die offene Kugel steht wieder da
+      var my2 = ++lauf; setze('schliessen'); titel(''); Z.currentTime = 0;
+      var laeuft = !V.paused || Z.classList.contains('an');
+      if (laeuft) { V.pause(); Z.pause(); if (document.querySelector('.ebene.an')) bAnSofort(); ebene(null); blende(function (fertig) { zWeg(); seekDann(V, ende(), fertig); }); }
+      else { ebene(null); if (Math.abs(V.currentTime - ende()) > 0.05) V.currentTime = ende(); }
+      setTimeout(function () { if (my2 === lauf || z === 'schliessen') hinweis('Gemeinsam schließen.', 'Beide gleichzeitig drücken'); }, 450);
     }
     ansicht(v);
   }
@@ -158,15 +161,11 @@
   }
 
   V.addEventListener('ended', function () {
-    if (z === 'film') {                                  // Film von vorn → nur Abspann → zurück ins Menü
-      return spieleZ(ZU_ABSPANN, function () {
-        blende(function (fertig) { zWeg(); seekDann(V, ende(), fertig); }, function () { menue(); seekDann(Z, 0, function () {}); });
-      });
-    }
+    if (z === 'film') return spieleZ(ZU_ABSPANN, nachAbspannInsMenue);               // Film von vorn → Abspann → Menü
     if (z !== 'intro' && z !== 'oeffnen') return;
-    if (modus === 'interaktiv') return menue();
-    setze('abspann');                                    // Auto-Schleife: Film → zu + Abspann → Film
-    spieleZ(0, vonVorn);
+    setze('abspann');
+    if (modus === 'interaktiv') return spieleZ(ZU_ABSPANN, nachAbspannInsMenue);   // nach dem Öffnen: einmal komplett mit Abspann
+    spieleZ(0, vonVorn);                                                             // Auto-Schleife: Film → zu + Abspann → Film
   });
 
   // ---------- Takt: Knöpfe, Zeitlimits
@@ -231,7 +230,7 @@
     Z.muted = false; Z.volume = 1;
     var p = Z.play(); var stop = function () { Z.pause(); try { Z.currentTime = 0; } catch (x) {} };
     if (p && p.then) p.then(stop, stop); else stop();
-    V.muted = true; spiel(V); V.pause();
+    V.muted = false; V.volume = 1; spiel(V); V.pause();   // V hat jetzt Ton → ebenfalls in der Geste freischalten
     vonVorn();
     if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {});
   }

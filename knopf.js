@@ -58,10 +58,9 @@
   for (var j = 1; j <= EX_N; j++) { var e = new Image(); e.src = '../img/explo/e_' + String(j).padStart(2, '0') + '.jpg'; exBilder.push(e); }
   function exSetze(v) { $('exImg').src = exBilder[Math.round(v * (EX_N - 1))].src; }
   function aufbauStart() {
-    if (!window._exPfeile) window._exPfeile = DUO_aufbauPfeile($('exBild'), '../');
     cancelAnimationFrame(exLauf); $('teile').classList.remove('an'); var t0 = performance.now(), D = 2600;
     (function schritt(t) {
-      var u = Math.min(1, (t - t0) / D), e2 = u * u * (3 - 2 * u); exSetze(e2); window._exPfeile.setze(e2);
+      var u = Math.min(1, (t - t0) / D), e2 = u * u * (3 - 2 * u); exSetze(e2);
       if (u < 1) exLauf = requestAnimationFrame(schritt); else $('teile').classList.add('an');
     })(t0);
   }

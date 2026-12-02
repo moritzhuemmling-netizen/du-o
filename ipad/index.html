@@ -25,6 +25,18 @@
   .z-warten .tipp, .z-schliessen .tipp { display: block; }
   .ebene { position: fixed; inset: 0; background: var(--bg); opacity: 0; pointer-events: none; transition: opacity .5s; display: grid; place-items: center; }
   .ebene.an { opacity: 1; }
+  #v-menu .menue { width: 86vw; text-align: center; }
+  #v-menu .mlogo { height: 7.5vh; width: auto; margin: 0 auto 5.5vh; }
+  #v-menu h2 { font-size: 8.4vh; font-weight: 500; letter-spacing: -.04em; line-height: 1; }
+  #v-menu p { font-size: 2.6vh; color: var(--grau); margin-top: 2.2vh; }
+  #v-menu .karten { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6vw; margin-top: 7vh; text-align: left; }
+  #v-menu .karten div { background: #fff; border-radius: 3vh; padding: 3.4vh 2.2vw 3.8vh; }
+  #v-menu .karten i { font-style: normal; font-size: 1.9vh; color: var(--grau); }
+  #v-menu .karten b { display: block; font-size: 4.2vh; font-weight: 500; letter-spacing: -.025em; margin-top: 4.5vh; }
+  #v-menu .karten span { display: block; font-size: 2vh; color: var(--grau); margin-top: .8vh; }
+  #v-menu .karten .or { background: var(--or); color: #fff; } #v-menu .karten .or i, #v-menu .karten .or span { color: rgba(255,255,255,.8); }
+  .z-menu #v-menu .handy { display: inline-block; animation: wink 2.4s ease-in-out infinite; }
+  @keyframes wink { 50% { transform: translateY(-.6vh); } }
   #v-aufbau .stapel { position: relative; width: 92vw; aspect-ratio: 16 / 9; max-height: 80vh; }
   #v-aufbau img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .exlabels { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; }
@@ -81,6 +93,16 @@
 <video id="film" src="../video/film.mp4" muted playsinline preload="auto"></video>
 <video id="zu" src="../video/zu.mp4" playsinline preload="auto"></video>
 <div id="blende"></div>
+<div class="ebene" id="v-menu"><div class="menue">
+  <img src="../img/logo.svg" alt="DU-O" class="mlogo">
+  <h2>Offen. Zu zweit.</h2>
+  <p>Wählt auf euren Handys, was als Nächstes passiert.</p>
+  <div class="karten">
+    <div><i>01</i><b>Aufbau</b><span>Die Kugel zerlegt sich</span></div>
+    <div><i>02</i><b>Film</b><span>Noch einmal von vorn</span></div>
+    <div><i>03</i><b>Infos</b><span>Alle Fakten</span></div>
+    <div class="or"><i>04</i><b>Schließen</b><span>Wieder nur zu zweit</span></div>
+  </div></div></div>
 <div class="ebene" id="v-aufbau"><div class="stapel"><img id="exImg" alt=""><div class="exlabels" id="exLabels"></div></div></div>
 <div class="ebene" id="v-infos"><div class="infos">
   <h3>DU-O <span>Handkarren für zwei</span></h3>
